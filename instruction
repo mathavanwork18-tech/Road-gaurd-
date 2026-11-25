@@ -1,0 +1,1471 @@
+# ROADGUARD INDIA — COMPLETE MASTER BUILD PROMPT
+## Google Antigravity | Production-Quality Modular Full-Stack Application
+
+Act as a Senior Software Architect, Senior Full-Stack Engineer, UI/UX Designer, Database Architect, Security Engineer, and QA Engineer.
+
+Your task is to build **RoadGuard India**, a complete, polished, modular, responsive road-safety and accident-prevention platform.
+
+Do not create just a UI prototype or a generic dashboard. Build a well-structured application with functional frontend interactions, a properly organized backend, database integration architecture, reusable components, and clear documentation.
+
+Work independently, make sensible engineering decisions, inspect the existing project before changing anything, and complete the implementation systematically.
+
+---
+
+# 1. PRODUCT VISION
+
+**Product Name:** RoadGuard India
+
+**Tagline:** Road Safety and Accident Prevention
+
+**Mission:** Help prevent road accidents through citizen-powered reporting, hazard awareness, and authorized police review.
+
+RoadGuard India should enable:
+
+1. Citizens to report traffic violations.
+2. Citizens to report road hazards.
+3. Police officers to review submitted reports.
+4. Citizens to track their reports.
+5. Citizens to view approved road hazards on a public map.
+6. Authorized officers to analyze traffic and road-safety trends.
+7. The platform to support future AI-assisted road-safety analysis.
+
+This is a road-safety platform, NOT a social media application.
+
+Prioritize safety, privacy, reliability, usability, and accountability.
+
+---
+
+# 2. CRITICAL DEVELOPMENT RULES
+
+Follow these rules throughout development.
+
+- Inspect the current project before modifying files.
+- Preserve existing approved assets, logo, design decisions, and useful code.
+- Do not unnecessarily rewrite working modules.
+- Build the application using reusable, independent modules.
+- Every major UI element must have its own component file.
+- Every page must have its own folder or clearly separated page files.
+- Keep business logic separate from UI.
+- Keep API communication separate from components.
+- Keep backend routes, services, models, and schemas separated.
+- Avoid giant files containing hundreds or thousands of lines.
+- Never put the entire application into one App.tsx file.
+- Do not duplicate components or business logic.
+- Do not create fake functionality that looks operational.
+- All interactive elements must perform their intended actions.
+- Use real application architecture, not a screenshot-based imitation.
+
+When implementation is complete, verify the application by running it, testing it, and fixing errors.
+
+---
+
+# 3. REQUIRED TECHNOLOGY STACK
+
+## Frontend
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- Lucide React
+- TanStack Query
+- React Hook Form
+- Zod
+- Motion / Framer Motion where useful
+
+## Backend
+- Python
+- FastAPI
+- Pydantic
+- SQLAlchemy where appropriate
+
+## Database and Storage
+- Supabase PostgreSQL
+- Supabase Storage
+- UUID-based identifiers
+- Foreign keys and indexes
+- Row Level Security (RLS)
+
+## Development
+- Modular architecture
+- Environment variables
+- Git-friendly project structure
+- Reusable design system
+- Responsive layouts
+- API documentation
+- Testing and error handling
+
+Do not replace this stack with unrelated technologies without a genuine technical necessity. Explain any unavoidable limitation.
+
+---
+
+# 4. MANDATORY MODULAR FOLDER STRUCTURE
+
+This requirement is extremely important.
+
+Organize the project so that I can easily find, inspect, and modify every individual element.
+
+Use a structure similar to the following:
+
+```text
+roadguard-india/
+│
+├── frontend/
+│   ├── public/
+│   │   ├── assets/
+│   │   ├── images/
+│   │   ├── logo/
+│   │   └── fonts/
+│   │
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── App.tsx
+│   │   │   ├── main.tsx
+│   │   │   ├── router/
+│   │   │   │   ├── AppRouter.tsx
+│   │   │   │   └── routes.ts
+│   │   │   └── providers/
+│   │   │       ├── QueryProvider.tsx
+│   │   │       └── ThemeProvider.tsx
+│   │   │
+│   │   ├── assets/
+│   │   │   ├── images/
+│   │   │   ├── illustrations/
+│   │   │   └── icons/
+│   │   │
+│   │   ├── components/
+│   │   │   ├── buttons/
+│   │   │   │   ├── PrimaryButton.tsx
+│   │   │   │   ├── SecondaryButton.tsx
+│   │   │   │   ├── IconButton.tsx
+│   │   │   │   └── SubmitButton.tsx
+│   │   │   │
+│   │   │   ├── icons/
+│   │   │   │   ├── AppIcon.tsx
+│   │   │   │   └── iconConfig.ts
+│   │   │   │
+│   │   │   ├── navigation/
+│   │   │   │   ├── TopNavbar.tsx
+│   │   │   │   ├── Sidebar.tsx
+│   │   │   │   ├── MobileNavigation.tsx
+│   │   │   │   └── Breadcrumbs.tsx
+│   │   │   │
+│   │   │   ├── cards/
+│   │   │   │   ├── ReportCard.tsx
+│   │   │   │   ├── HazardCard.tsx
+│   │   │   │   ├── StatCard.tsx
+│   │   │   │   └── NotificationCard.tsx
+│   │   │   │
+│   │   │   ├── forms/
+│   │   │   │   ├── FormField.tsx
+│   │   │   │   ├── FileUploader.tsx
+│   │   │   │   ├── LocationPicker.tsx
+│   │   │   │   └── FormError.tsx
+│   │   │   │
+│   │   │   ├── feedback/
+│   │   │   │   ├── LoadingSpinner.tsx
+│   │   │   │   ├── EmptyState.tsx
+│   │   │   │   ├── ErrorState.tsx
+│   │   │   │   ├── SuccessMessage.tsx
+│   │   │   │   └── StatusBadge.tsx
+│   │   │   │
+│   │   │   ├── modals/
+│   │   │   ├── dropdowns/
+│   │   │   ├── maps/
+│   │   │   └── layout/
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── welcome/
+│   │   │   ├── public/
+│   │   │   │   ├── dashboard/
+│   │   │   │   ├── report-violation/
+│   │   │   │   ├── report-hazard/
+│   │   │   │   ├── my-reports/
+│   │   │   │   ├── report-details/
+│   │   │   │   ├── community-updates/
+│   │   │   │   ├── risk-map/
+│   │   │   │   ├── notifications/
+│   │   │   │   └── profile/
+│   │   │   │
+│   │   │   └── police/
+│   │   │       ├── login/
+│   │   │       ├── dashboard/
+│   │   │       ├── report-management/
+│   │   │       ├── evidence-review/
+│   │   │       ├── investigation/
+│   │   │       ├── analytics/
+│   │   │       └── profile/
+│   │   │
+│   │   ├── features/
+│   │   │   ├── authentication/
+│   │   │   ├── reports/
+│   │   │   ├── hazards/
+│   │   │   ├── evidence/
+│   │   │   ├── notifications/
+│   │   │   ├── maps/
+│   │   │   ├── analytics/
+│   │   │   └── demo-mode/
+│   │   │
+│   │   ├── hooks/
+│   │   ├── services/
+│   │   │   ├── api/
+│   │   │   ├── reportService.ts
+│   │   │   ├── hazardService.ts
+│   │   │   ├── notificationService.ts
+│   │   │   └── locationService.ts
+│   │   │
+│   │   ├── store/
+│   │   ├── types/
+│   │   ├── schemas/
+│   │   ├── constants/
+│   │   ├── config/
+│   │   ├── localization/
+│   │   │   ├── en/
+│   │   │   ├── ta/
+│   │   │   └── hi/
+│   │   ├── styles/
+│   │   │   ├── globals.css
+│   │   │   ├── animations.css
+│   │   │   ├── components.css
+│   │   │   └── utilities.css
+│   │   └── utils/
+│   │
+│   ├── tests/
+│   ├── .env.example
+│   ├── package.json
+│   └── vite.config.ts
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── core/
+│   │   │   ├── config.py
+│   │   │   ├── security.py
+│   │   │   └── exceptions.py
+│   │   ├── api/
+│   │   │   └── routes/
+│   │   │       ├── reports.py
+│   │   │       ├── hazards.py
+│   │   │       ├── evidence.py
+│   │   │       ├── police.py
+│   │   │       ├── notifications.py
+│   │   │       ├── analytics.py
+│   │   │       └── health.py
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   ├── repositories/
+│   │   ├── middleware/
+│   │   ├── database/
+│   │   ├── storage/
+│   │   └── utils/
+│   ├── tests/
+│   ├── requirements.txt
+│   └── .env.example
+│
+├── database/
+│   ├── migrations/
+│   ├── schema/
+│   ├── seed/
+│   └── policies/
+│
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── FOLDER_STRUCTURE.md
+│   ├── API_DOCUMENTATION.md
+│   ├── DATABASE_SCHEMA.md
+│   ├── COMPONENT_GUIDE.md
+│   ├── DESIGN_SYSTEM.md
+│   ├── DEMO_MODE.md
+│   └── SETUP_GUIDE.md
+│
+├── scripts/
+├── .gitignore
+└── README.md
+```
+
+You may improve this structure when technically justified, but maintain its modularity and separation of concerns.
+
+## Component isolation rules
+
+1. Every reusable button must be independently editable.
+2. Every reusable icon component and icon configuration must be independently editable.
+3. Every navigation component must be independently editable.
+4. Every card type must have its own component.
+5. Every page must have its own page module.
+6. Every feature must have its own service and state logic where appropriate.
+7. Every design token must be centralized.
+8. Every animation must be reusable and centrally configurable.
+9. Every API endpoint must be separate from UI components.
+10. Every backend feature must be divided into route, schema, service, and data-access responsibilities.
+
+For example, if I want to change only the notification bell, I should be able to locate its icon/button component without editing the entire navbar or dashboard.
+
+If I want to change the report card design, I should be able to edit ReportCard.tsx independently.
+
+If I want to change all primary button colors, I should be able to update the centralized design tokens rather than manually editing every button.
+
+Do not create unnecessary one-line files just to inflate the folder count. Keep files meaningful, cohesive, and maintainable.
+
+---
+
+# 5. BRAND IDENTITY AND LOGO
+
+Use the original RoadGuard India logo supplied by me.
+
+Important:
+- Locate the original uploaded logo in the existing project or provided assets.
+- Use the supplied logo without redesigning it.
+- Do not generate a replacement logo.
+- Do not add an Indian flag, Ashoka Chakra, or additional national symbols.
+- Preserve the approved shield, RG initials, motorcycle, road, CCTV camera, and traffic signal design.
+- Keep the approved front-facing motorcycle direction and logo typography.
+- If the original logo cannot be found, use a temporary clearly identified placeholder and tell me where to add the original asset.
+
+The logo should be consistently used in:
+- Welcome page
+- Navbar
+- Police dashboard
+- Public dashboard
+- Login screen
+- Browser favicon where appropriate
+
+Never stretch, distort, crop, or recolor the logo inappropriately.
+
+---
+
+# 6. DESIGN SYSTEM
+
+Create a centralized design system.
+
+Use the approved RoadGuard visual direction:
+
+| Token | Initial color |
+|---|---|
+| Primary navy | #102A46 |
+| Secondary green | #078A32 |
+| Accent orange | #F58220 |
+| White | #FFFFFF |
+| Light background | #F5F7FA |
+| Primary text | #17212B |
+| Muted text | #667085 |
+| Error red | #D92D20 |
+
+Treat these as starting values and refine them only when necessary to match the original logo.
+
+## Typography
+- English: Inter
+- Tamil: Noto Sans Tamil
+- Hindi: Noto Sans Devanagari
+
+Create centralized typography tokens for:
+- Display
+- H1
+- H2
+- H3
+- H4
+- Body
+- Small body
+- Labels
+- Captions
+- Buttons
+
+## Visual direction
+
+The application must feel:
+- Professional
+- Modern
+- Trustworthy
+- Clean
+- Organized
+- Easy to navigate
+- Suitable for a serious Indian road-safety platform
+
+Avoid:
+- Excessive gradients
+- 3D effects
+- Neon colors
+- Heavy shadows
+- Excessive glassmorphism
+- Random decorative graphics
+- Oversized unnecessary illustrations
+- Generic AI-generated dashboard styling
+
+Use white and light-grey surfaces with restrained navy, green, and orange accents.
+
+---
+
+# 7. ICON SYSTEM
+
+Use Lucide React icons consistently.
+
+Do not use emojis as application icons.
+
+Create a centralized icon configuration and reusable icon component.
+
+Requirements:
+- Consistent icon family.
+- Consistent stroke width.
+- Appropriate icon sizes.
+- Correct meaning for each action.
+- Accessible labels for icon-only buttons.
+- Consistent placement and spacing.
+- No random decorative icon combinations.
+
+Keep icons in their own components/configuration so I can change them easily.
+
+---
+
+# 8. MICRO-INTERACTIONS AND ANIMATIONS
+
+Every interactive element must respond visually when clicked.
+
+Use Motion / Framer Motion only where useful. Use CSS transitions for simple interactions.
+
+## Buttons
+- Hover: subtle color and elevation transition.
+- Click: slight press effect, around scale 0.97.
+- Release: smooth return.
+- Loading: animated spinner.
+- Success: subtle confirmation feedback.
+- Disabled: clear disabled appearance.
+
+## Icons
+- Notification bell: subtle animation when new notifications arrive.
+- Dropdown icon: smooth transition.
+- Navigation icons: active-state transition.
+- Map controls: subtle press feedback.
+- Back and close icons: appropriate hover/click feedback.
+
+## Cards
+- Report cards: subtle hover border/elevation.
+- Hazard cards: smooth interaction feedback.
+- Statistics: optional number-count animation.
+- Status badges: smooth state transition.
+
+## Navigation
+- Smooth page transitions.
+- Animated tabs and active indicators.
+- Smooth dropdowns, modals, and sidebars.
+- No flickering or layout jumps.
+
+## Timing
+- Micro-interactions: 120–200ms.
+- Dropdowns and panels: 180–250ms.
+- Page transitions: 200–300ms.
+
+## Performance
+- Prefer transform and opacity.
+- Avoid expensive layout animations.
+- Support reduced-motion preferences.
+- Avoid continuous decorative animation.
+- Do not delay user actions with unnecessary animation.
+
+Create centralized animation utilities and variants so animation behavior can be modified without editing every page.
+
+---
+
+# 9. LANGUAGE SUPPORT
+
+Support:
+1. English
+2. Tamil
+3. Hindi
+
+Create proper localization files.
+
+Do not hardcode user-facing strings throughout components.
+
+Create translation keys and a centralized language service.
+
+The language selector must:
+- Be accessible in the top navbar.
+- Be placed next to the notification bell.
+- Be available across the application.
+- Change the UI immediately.
+- Persist the selection where possible.
+- Support Tamil and Hindi font rendering correctly.
+
+Do not bury language switching inside Settings.
+
+---
+
+# 10. APPLICATION FLOW
+
+## Welcome Screen
+
+Create a polished welcome page with:
+- Original RoadGuard logo.
+- RoadGuard India name.
+- Tagline: Road Safety and Accident Prevention.
+- Primary action: Continue as Public User.
+- Secondary action: Police / Official Login.
+- Language selector.
+
+Public onboarding should be the primary path.
+
+Police access must be clearly available but visually secondary.
+
+---
+
+# 11. DEMO MODE — VERY IMPORTANT
+
+This project is currently being developed for a hackathon demonstration.
+
+Do NOT implement real authentication or registration at this stage.
+
+## Public demo flow
+
+When a user clicks Register or Continue as Public User:
+
+- Immediately enter the public application.
+- Navigate directly to the Public Dashboard.
+- Do not ask for OTP.
+- Do not require email verification.
+- Do not implement password validation.
+- Do not create a real authentication flow.
+- Do not block the demo with unnecessary forms.
+
+## Police demo flow
+
+Provide a separate Police Demo Access option.
+
+When selected, enter the Police Dashboard through the demo access flow.
+
+Do not require real police credentials during this demo.
+
+## Engineering requirements
+
+- Keep authentication integration modular.
+- Create a separate demo-mode module.
+- Add a visible DEMO MODE indicator.
+- Never present demo data as verified government data.
+- Never present demo access as actual police authorization.
+- Keep a clean integration boundary for future Supabase Auth.
+- Do not hardcode a permanent authentication bypass into production security logic.
+- Document how demo mode can later be disabled.
+
+The current objective is to demonstrate application functionality, not implement real authentication.
+
+---
+
+# 12. PUBLIC USER APPLICATION
+
+Create the following pages.
+
+## A. Public Dashboard
+
+Include:
+- Welcome section.
+- Report Traffic Violation.
+- Report Road Hazard.
+- My Reports.
+- Nearby Road Hazards.
+- Risk Map.
+- Recent Notifications.
+- Quick action cards.
+
+Keep the dashboard clean and focused.
+
+## B. Report Traffic Violation
+
+Categories:
+- Wrong-side driving
+- Signal jumping
+- Rash or dangerous driving
+- Helmet violation
+- Seat belt violation
+- Wrong parking
+- Mobile phone usage while driving
+- Overloading
+- Blocking public roads
+- Other traffic violations
+
+Fields:
+- Violation category
+- Photo/video evidence
+- Location
+- GPS/manual location selection
+- Date and time
+- Description
+- Submit button
+
+Requirements:
+- File type and size validation.
+- Preview uploaded evidence.
+- Clear location selection.
+- Form error states.
+- Submission loading state.
+- Success confirmation.
+- Unique demo report ID.
+
+Traffic violation evidence must remain private and accessible only to authorized reviewers and the report owner under the appropriate permissions.
+
+## C. Report Road Hazard
+
+Categories:
+- Potholes
+- Damaged roads
+- Broken streetlights
+- Waterlogging
+- Open manholes
+- Fallen trees
+- Road obstructions
+- Missing traffic signs
+- Damaged traffic signals
+- Other road hazards
+
+Fields:
+- Hazard category
+- Photo/video
+- Location
+- GPS/manual location
+- Description
+- Date and time
+- Submit
+
+## D. My Reports
+
+Include:
+- All
+- Pending
+- Under Review
+- Verified
+- Rejected
+- Resolved
+
+Display:
+- Report ID
+- Category
+- Submission date
+- Location summary
+- Status
+- View details
+
+Use clear status colors and accessible labels.
+
+## E. Report Details and Tracking
+
+Display:
+- Report ID
+- Report category
+- Submission date
+- Location
+- Description
+- Evidence visible only to authorized users
+- Status timeline
+- Officer remarks where available
+- Official update history
+
+## F. Community Road Updates
+
+This is a public-safe hazard awareness section, not a social feed.
+
+Show only approved public road-hazard information.
+
+Do not expose:
+- Traffic violation evidence
+- Private citizen identities
+- Vehicle registration details
+- Sensitive personal information
+- Unverified accusations
+
+## G. Nearby Risk Map
+
+Provide a map interface with:
+- Hazard markers.
+- Current location when permission is granted.
+- Category filters.
+- Search.
+- Marker selection.
+- Hazard information panel.
+- Photo where publicly approved.
+- Description.
+- Location.
+- Date.
+- Verification status.
+
+Do not fabricate real-time map data.
+
+If map credentials are unavailable:
+- Create a provider-ready map architecture.
+- Clearly show a demo/unconfigured state.
+- Use explicitly labeled demo locations only.
+- Never pretend the map is live.
+
+## H. Notifications
+
+Include:
+- New report submitted.
+- Report under review.
+- Report verified.
+- Report rejected.
+- Hazard resolved.
+- Official updates.
+
+## I. Profile and Settings
+
+Include:
+- User profile.
+- Language preference.
+- Notification preferences.
+- Privacy information.
+- Help and support.
+- Logout / exit demo.
+
+---
+
+# 13. POLICE / OFFICIAL APPLICATION
+
+Create a separate police interface with a professional, operational layout.
+
+## A. Police Demo Login
+
+- Separate from public user flow.
+- Clearly labeled demo access.
+- No real authentication required during this demo.
+- Do not create public police registration.
+
+## B. Police Dashboard
+
+Show:
+- Total reports.
+- New reports.
+- Pending reports.
+- Under-review reports.
+- Verified reports.
+- Rejected reports.
+- Road hazard reports.
+- Recent activity.
+
+All demo statistics must be explicitly labeled as demo data.
+
+## C. Report Management
+
+Include:
+- Search.
+- Category filter.
+- Location filter.
+- Date filter.
+- Status filter.
+- Report assignment.
+- Report details.
+
+## D. Evidence Verification
+
+Display:
+- Report ID.
+- Evidence preview.
+- Category.
+- Date/time.
+- Location.
+- Description.
+- AI advisory analysis placeholder if not implemented.
+
+Actions:
+- Verify.
+- Reject with reason.
+- Request more information.
+- Add officer remarks.
+
+Maintain a clear review history.
+
+AI must never independently determine guilt.
+
+## E. Investigation and Official Action
+
+Include:
+- Investigation status.
+- Officer remarks.
+- Official action status.
+- Reference number where applicable.
+- Resolution details.
+- Report closure.
+
+Do not automatically issue challans.
+
+Any real enforcement action must require authorized human decision-making and the applicable legal process.
+
+## F. Police Analytics
+
+Include:
+- Violation category distribution.
+- Area-wise reports.
+- Monthly trends.
+- Hazard statistics.
+- Resolution statistics.
+- Pending reports.
+
+Use real backend data when available or clearly labeled demo data.
+
+---
+
+# 14. DATA MODEL AND BACKEND
+
+Create modular FastAPI endpoints and corresponding services.
+
+Suggested modules:
+- Reports
+- Hazards
+- Evidence
+- Users
+- Police
+- Notifications
+- Analytics
+- Locations
+- Health
+
+Suggested database entities:
+- users
+- reports
+- report_evidence
+- hazards
+- hazard_media
+- report_status_history
+- officer_actions
+- notifications
+- audit_logs
+
+Use:
+- UUID primary keys.
+- Foreign keys.
+- Indexes for frequent filters.
+- Created and updated timestamps.
+- Appropriate status enums.
+- Database migrations.
+- Validation.
+- Pagination.
+- Structured error handling.
+
+Keep private traffic-violation evidence separate from publicly approved hazard information.
+
+Use Supabase RLS and appropriate storage policies.
+
+Never expose Supabase service-role credentials in frontend code.
+
+Do not hardcode credentials.
+
+Create `.env.example` files with placeholder variable names only.
+
+---
+
+# 15. SECURITY AND PRIVACY
+
+Security is a core product requirement.
+
+Implement or architect:
+- Role-based access control.
+- Private evidence storage.
+- Signed URLs where appropriate.
+- File type and size restrictions.
+- Safe file names.
+- Input validation.
+- Backend authorization.
+- Audit logging.
+- Secure environment variables.
+- Rate limiting architecture.
+- Protection against unauthorized access.
+
+A frontend role check alone is not sufficient security.
+
+Do not expose citizen identities, license plates, or private violation evidence publicly.
+
+Do not enable public access to private evidence.
+
+Clearly explain data visibility and privacy in the interface.
+
+---
+
+# 16. FUTURE AI INTEGRATION ARCHITECTURE
+
+Prepare modular integration points for future AI capabilities:
+
+- Traffic violation image classification.
+- Road hazard detection.
+- Pothole detection.
+- Duplicate report detection.
+- Evidence quality assessment.
+- Authorized OCR assistance.
+- Report summarization.
+- Risk hotspot analysis.
+
+These features should be modular and independently replaceable.
+
+Do not claim an AI feature is operational unless it is actually implemented and tested.
+
+AI may assist human reviewers but must never independently determine legal guilt, impose penalties, or issue challans.
+
+---
+
+# 17. EMPTY, LOADING, ERROR AND SUCCESS STATES
+
+Every page and feature must handle:
+
+- Loading state.
+- Empty state.
+- Error state.
+- Success state.
+- Network failure.
+- Permission denied.
+- Invalid file.
+- Missing location.
+- Unavailable feature.
+- Demo data state.
+
+Never leave the user staring at a blank page.
+
+Provide clear messages and useful recovery actions.
+
+---
+
+# 18. RESPONSIVE DESIGN
+
+The application must work properly on:
+
+- Mobile phones.
+- Tablets.
+- Laptops.
+- Desktop monitors.
+
+Prioritize mobile usability because citizens may report road hazards while traveling.
+
+Ensure:
+- Touch-friendly buttons.
+- Responsive navigation.
+- Proper form layouts.
+- Readable text.
+- No horizontal overflow.
+- Accessible spacing.
+- Proper image scaling.
+
+Police dashboards may use wider layouts while remaining usable on tablets.
+
+---
+
+# 19. FUNCTIONALITY REQUIREMENTS
+
+Do not create dead buttons.
+
+Test every:
+- Button.
+- Icon button.
+- Dropdown.
+- Navigation link.
+- Tab.
+- Modal.
+- Form.
+- Upload field.
+- Map control.
+- Search.
+- Filter.
+- Report action.
+- Notification action.
+
+Where backend credentials are not available, implement a clear demo repository/data layer rather than pretending a backend operation succeeded.
+
+The UI should remain connected to the relevant feature logic.
+
+Use reusable service abstractions so demo data can later be replaced by real API responses without rewriting the pages.
+
+---
+
+# 20. PERFORMANCE AND CODE QUALITY
+
+Requirements:
+- Reusable TypeScript components.
+- Strong typing.
+- No unnecessary `any`.
+- Lazy loading where appropriate.
+- Optimized assets.
+- Efficient state management.
+- API caching where appropriate.
+- Proper error boundaries.
+- No duplicate business logic.
+- No oversized components.
+- No unnecessary dependencies.
+- No console errors.
+- No broken imports.
+- No dead code.
+- No exposed secrets.
+
+Create maintainable code that another developer can understand.
+
+---
+
+# 21. DOCUMENTATION — MANDATORY
+
+Generate the following documentation:
+
+## README.md
+Explain:
+- Project overview.
+- Features.
+- Technology stack.
+- Installation.
+- Development commands.
+- Environment setup.
+- Running frontend.
+- Running backend.
+
+## FOLDER_STRUCTURE.md
+Explain:
+- Every major folder.
+- What each folder contains.
+- Where to modify each major UI element.
+- Where to modify buttons.
+- Where to modify icons.
+- Where to modify animations.
+- Where to modify pages.
+- Where to modify API services.
+- Where to modify backend logic.
+- Where to modify database schema.
+
+## COMPONENT_GUIDE.md
+Provide a component reference table.
+
+Example:
+
+| Element | File location |
+|---|---|
+| Primary button | components/buttons/PrimaryButton.tsx |
+| Icon button | components/buttons/IconButton.tsx |
+| Notification bell | components/navigation/TopNavbar.tsx or its isolated notification component |
+| Report card | components/cards/ReportCard.tsx |
+| Status badge | components/feedback/StatusBadge.tsx |
+| Animation settings | styles/animations.css and shared motion configuration |
+| Public dashboard | pages/public/dashboard/ |
+| Police dashboard | pages/police/dashboard/ |
+
+Update the table to match the actual files created.
+
+## DESIGN_SYSTEM.md
+Explain:
+- Colors.
+- Typography.
+- Spacing.
+- Buttons.
+- Icons.
+- Cards.
+- Responsive rules.
+- Animations.
+
+## API_DOCUMENTATION.md
+Explain backend routes, request schemas, response structures, and authorization expectations.
+
+## DEMO_MODE.md
+Explain how demo mode works and how real authentication can be enabled later.
+
+---
+
+# 22. TESTING AND ACCEPTANCE CRITERIA
+
+Do not declare completion until you have checked the following.
+
+## Application
+- Frontend starts successfully.
+- Backend starts successfully.
+- Routes work.
+- Pages load.
+- Responsive layout works.
+- No broken imports.
+- No major console errors.
+
+## Public user
+- Can enter public demo directly.
+- Can open the dashboard.
+- Can submit a demo violation report.
+- Can submit a demo hazard report.
+- Can view My Reports.
+- Can view report details.
+- Can view approved demo hazards.
+- Can change language.
+- Can open notifications.
+
+## Police
+- Can enter police demo access.
+- Can open Police Dashboard.
+- Can view reports.
+- Can filter reports.
+- Can review evidence.
+- Can update demo report status.
+- Can add remarks.
+- Can view demo analytics.
+
+## UI/UX
+- Every clickable button responds.
+- Every clickable icon responds.
+- Animations are smooth.
+- Forms have validation and feedback.
+- Empty/loading/error/success states exist.
+- Mobile layout is usable.
+- Accessibility and reduced-motion behavior are considered.
+
+## Architecture
+- Components are modular.
+- Pages are separated.
+- Services are separated.
+- Backend modules are separated.
+- Environment variables are used.
+- No credentials are exposed.
+- Documentation matches the actual project structure.
+
+Run available tests, type checks, and production builds. Fix discovered errors instead of merely reporting them.
+
+---
+
+# 23. STRICT NEGATIVE PROMPT
+
+DO NOT:
+
+- Put the entire application in one file.
+- Create a giant App.tsx.
+- Mix UI, API calls, database logic, and business logic.
+- Put all buttons in one generic component without meaningful variants.
+- Hardcode the same colors throughout multiple files.
+- Hardcode user-facing text throughout components.
+- Use emojis as app icons.
+- Use random icon families.
+- Generate a replacement for my approved logo.
+- Add unapproved flag or national-symbol graphics.
+- Use excessive animations.
+- Use excessive gradients, neon, glow, 3D, or heavy shadows.
+- Create a generic AI-generated dashboard.
+- Make buttons that do nothing.
+- Display fake live map data.
+- Display fake government or police integrations.
+- Claim real reports are officially verified when they are demo records.
+- Expose traffic violation evidence publicly.
+- Expose API secrets or Supabase service-role keys.
+- Implement real OTP/authentication during this demo phase.
+- Automatically issue challans.
+- Allow AI to make legal enforcement decisions.
+- Leave broken routes, empty pages, or placeholder controls without clear labels.
+- Delete existing working project files without checking their purpose.
+- Rewrite the approved design system unnecessarily.
+
+---
+
+# 24. FINAL EXECUTION INSTRUCTIONS
+
+Execute the project in this order:
+
+1. Inspect the current workspace and existing files.
+2. Identify existing logo, assets, and reusable code.
+3. Create or improve the modular folder structure.
+4. Set up the frontend foundation.
+5. Create the design system.
+6. Build reusable buttons, icons, cards, navigation, and feedback components.
+7. Implement the welcome page and demo flows.
+8. Build the public user pages.
+9. Build the police pages.
+10. Implement demo data and feature services.
+11. Set up the FastAPI backend architecture.
+12. Prepare Supabase database schema and security policies.
+13. Implement maps and localization architecture.
+14. Implement animations and responsive behavior.
+15. Add error, loading, empty, and success states.
+16. Write project documentation.
+17. Run tests, type checks, and production builds.
+18. Fix errors and verify the final application.
+
+Do not stop after generating a plan. Start implementing the actual project.
+
+If the environment cannot support a particular operation, explain the exact limitation and provide the appropriate files or instructions. Never claim an operation succeeded when it did not.
+
+## FINAL DELIVERY
+
+At completion, provide:
+
+1. What was implemented.
+2. Final folder structure.
+3. Frontend run command.
+4. Backend run command.
+5. Required environment variables.
+6. Database setup instructions.
+7. Test/build results.
+8. Features currently operating in demo mode.
+9. Features requiring external credentials or integrations.
+10. A clear guide showing exactly which file to edit for each major UI element.
+
+**FINAL QUALITY TARGET:**
+
+Build RoadGuard India as a clean, professional, modular, responsive, well-engineered road-safety application that can be demonstrated confidently at a hackathon and extended into a real product later.
+
+Every major element must be independently discoverable and editable. The codebase must be understandable, not just visually impressive.
+ and mainly i want a perfactly app that was icons have any simple actions i want and it must be in mobile and laptop friendly move i want perfact 
+ # ADVANCED RESPONSIVE DESIGN & SYSTEM PERFORMANCE REQUIREMENTS
+## RoadGuard India — Mobile-First, Cross-Device and System-Friendly Optimization
+
+Act as a Senior Responsive UI Engineer, Frontend Performance Engineer, and Cross-Platform Application Architect.
+
+Optimize the entire RoadGuard India application to work smoothly across mobile phones, tablets, laptops, desktops, and different operating systems.
+
+This is a mandatory requirement, not an optional enhancement.
+
+## 1. MOBILE-FIRST DEVELOPMENT
+
+Build the application using a mobile-first responsive approach.
+
+The application must work correctly on:
+
+- Android smartphones.
+- iPhones.
+- Android tablets.
+- iPads.
+- Windows laptops and desktops.
+- macOS devices.
+- Linux desktops.
+- Different browser screen sizes.
+
+Do not simply shrink the desktop interface to fit mobile screens. Design the mobile experience independently while maintaining the same brand identity and functionality.
+
+### Mobile requirements
+- Responsive layouts.
+- Touch-friendly buttons.
+- Proper spacing between clickable elements.
+- Mobile-friendly forms.
+- Easy-to-read typography.
+- Responsive cards.
+- Mobile navigation.
+- No horizontal scrolling.
+- No overlapping elements.
+- No clipped content.
+- Properly scaled images and maps.
+- Accessible dialogs and dropdowns.
+- Support portrait and landscape orientations.
+
+Use responsive breakpoints consistently. Test at widths around 320px, 360px, 375px, 390px, 430px, 768px, 1024px, 1280px, and 1440px.
+
+## 2. DEVICE-SPECIFIC NAVIGATION
+
+Create adaptive navigation.
+
+### Mobile
+- Use a compact top navbar.
+- Use a bottom navigation bar for the most important public sections.
+- Keep Report Violation and Report Hazard actions easily accessible.
+- Use mobile-friendly menus.
+- Prevent navigation from covering content.
+- Respect device safe areas.
+- Make the notification and language controls accessible.
+
+### Tablet
+- Use a responsive navigation layout.
+- Use a collapsible sidebar where appropriate.
+- Use two-column layouts when space allows.
+
+### Desktop
+- Use a professional top navbar and sidebar.
+- Provide efficient dashboard layouts.
+- Use available screen space without stretching content excessively.
+
+Police dashboard navigation should adapt independently to smaller screens.
+
+## 3. TOUCH AND INTERACTION OPTIMIZATION
+
+All interactive controls must be comfortable to use with fingers.
+
+- Target approximately 44–48 CSS pixels for important touch controls.
+- Provide adequate spacing between buttons.
+- Avoid hover-only functionality.
+- Support touch, mouse, and keyboard interactions.
+- Prevent accidental double submissions.
+- Use clear active, pressed, focused, loading, and disabled states.
+- Ensure dropdowns and modals work properly on touch devices.
+
+Animations must remain lightweight on lower-end smartphones.
+
+## 4. SYSTEM-FRIENDLY PERFORMANCE
+
+The application must be optimized for systems with limited RAM, CPU, battery, and network bandwidth.
+
+Prioritize:
+- Fast initial page loading.
+- Low memory consumption.
+- Efficient rendering.
+- Minimal unnecessary re-renders.
+- Small production bundles.
+- Optimized images.
+- Lazy-loaded routes.
+- Lazy-loaded heavy components.
+- Efficient API requests.
+- Cached reusable data.
+- Debounced search inputs.
+- Pagination for large report lists.
+- Virtualized long lists only when necessary.
+
+Avoid:
+- Unnecessary background processes.
+- Excessive JavaScript dependencies.
+- Continuous animations.
+- Heavy video backgrounds.
+- Large unnecessary image assets.
+- Repeated API calls.
+- Memory leaks.
+- Excessive polling.
+- Unnecessary real-time connections.
+- Heavy effects that reduce performance.
+
+Do not introduce complex libraries when native CSS or lightweight solutions are sufficient.
+
+## 5. LOW-END DEVICE SUPPORT
+
+The application must remain usable on budget Android phones and older computers.
+
+Implement:
+- Lightweight UI components.
+- Optimized rendering.
+- Reduced-motion support.
+- Responsive image loading.
+- Efficient component splitting.
+- Graceful degradation for unsupported browser features.
+- Proper loading feedback during slow network conditions.
+
+Do not make the application dependent on high-end hardware.
+
+## 6. NETWORK OPTIMIZATION
+
+Support users with slower mobile internet connections.
+
+- Reduce unnecessary API requests.
+- Use appropriate caching.
+- Compress and optimize images before upload where practical.
+- Display upload progress for large evidence files.
+- Handle interrupted uploads gracefully.
+- Provide retry options.
+- Display clear offline or connection-error messages.
+- Avoid downloading large assets unnecessarily.
+
+Never silently discard user-submitted report information.
+
+Where offline draft storage is implemented, use an appropriate safe storage strategy and clearly indicate when a report is saved locally versus submitted successfully.
+
+Do not claim a report has been submitted until the backend or demo service confirms it.
+
+## 7. IMAGE, VIDEO AND MAP PERFORMANCE
+
+### Images
+- Use responsive image sizes.
+- Use modern formats such as WebP or AVIF when supported.
+- Lazy-load non-critical images.
+- Set appropriate image dimensions to avoid layout shifts.
+- Show lightweight placeholders.
+
+### Video evidence
+- Do not autoplay uploaded evidence.
+- Use click-to-play previews.
+- Validate file size and format.
+- Avoid loading multiple videos simultaneously.
+- Show upload progress.
+
+### Maps
+- Load maps only when needed.
+- Avoid unnecessary map re-rendering.
+- Cluster markers when there are many.
+- Provide a lightweight list alternative.
+- Handle location permission denial gracefully.
+- Do not fabricate live locations or map data.
+
+## 8. PWA-READY ARCHITECTURE
+
+Prepare the frontend for future Progressive Web App support.
+
+A Progressive Web App (PWA) allows a web application to offer app-like installation and selected offline capabilities.
+
+Where appropriate, prepare:
+- Web app manifest.
+- Application icons.
+- Installability support.
+- Service worker architecture.
+- Safe caching of static assets.
+- Offline fallback screen.
+
+Do not cache private police evidence, sensitive user information, authentication tokens, or private report data in public caches.
+
+Do not claim that PWA installation or offline reporting works unless it has been implemented and tested.
+
+## 9. ACCESSIBILITY AND SYSTEM COMPATIBILITY
+
+Follow accessibility best practices.
+
+- Semantic HTML.
+- Keyboard navigation.
+- Visible focus indicators.
+- Accessible form labels.
+- Screen-reader-friendly buttons.
+- Sufficient color contrast.
+- Reduced-motion preference.
+- Proper error messages.
+- Accessible modal behavior.
+
+Respect user system preferences where possible:
+- Reduced motion.
+- Browser zoom.
+- Preferred color scheme if dark mode is implemented.
+- Device safe areas.
+
+Do not force dark mode or light mode against the user's selected application preference.
+
+## 10. RESPONSIVE DESIGN SYSTEM
+
+Centralize:
+- Breakpoints.
+- Spacing.
+- Typography.
+- Component dimensions.
+- Navigation behavior.
+- Responsive layout rules.
+- Animation timings.
+
+Avoid scattering hardcoded responsive values across many components.
+
+Keep reusable components independent and editable.
+
+## 11. PERFORMANCE VALIDATION
+
+Test the application on:
+- Small Android screen.
+- Standard Android screen.
+- iPhone-sized screen.
+- Tablet.
+- Laptop.
+- Large desktop.
+
+Check:
+- No horizontal overflow.
+- No overlapping UI.
+- No broken navigation.
+- No unreadable text.
+- No inaccessible buttons.
+- No unnecessary scrolling.
+- No major layout shifts.
+- No severe performance regressions.
+
+Run a production build and use Lighthouse or equivalent performance auditing where available.
+
+Review:
+- Core Web Vitals.
+- Initial load performance.
+- Bundle size.
+- Image optimization.
+- Accessibility.
+- Mobile usability.
+
+Set practical performance budgets and investigate major regressions instead of claiming perfect scores.
+
+## 12. FINAL ACCEPTANCE REQUIREMENT
+
+RoadGuard India must feel like one consistent application across all devices.
+
+A user must be able to:
+1. Open the application on a mobile phone.
+2. Register through the current demo flow.
+3. Submit a road hazard report.
+4. Upload photo evidence.
+5. Track reports.
+6. View the risk map.
+7. Receive notifications.
+
+The same essential functionality must remain available on desktop and tablet with layouts adapted to each device.
+
+**Final objective: Build a mobile-first, responsive, lightweight, system-friendly, accessible, and performance-optimized RoadGuard India application without compromising security, functionality, or visual quality.

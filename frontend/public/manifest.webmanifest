@@ -1,0 +1,32 @@
+{
+  "name": "RoadGuard India",
+  "short_name": "RoadGuard",
+  "description": "RoadGuard India — Citizen-Powered Road Safety, Accident Prevention & Real-Time Incident Reporting Platform",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#102A46",
+  "theme_color": "#102A46",
+  "categories": ["navigation", "government", "utilities", "safety"],
+  "icons": [
+    {
+      "src": "/logo/roadguard-logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo/roadguard-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo/roadguard-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "maskable"
+    }
+  ]
+}

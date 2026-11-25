@@ -1,0 +1,163 @@
+import React, { useEffect, useRef } from 'react';
+import L from 'leaflet';
+import { MapViewProps, MapCoordinate, MapMarkerItem } from './mapTypes';
+import { createHazardDivIcon, createUserLocationIcon, createManualPinIcon } from './mapIcons';
+import { geocodingService } from '../../services/location/reverseGeocoding';
+
+export const MapView: React.FC<MapViewProps> = ({
+  center = { lat: 13.0827, lng: 80.2707 }, // Default: Chennai/India hub
+  zoom = 13,
+  markers = [],
+  selectedMarkerId = null,
+  onMarkerClick,
+  interactivePinPlacement = false,
+  onPinPlaced,
+  userLocation = null,
+  userAccuracy = null,
+  className = 'w-full h-full min-h-[300px]',
+}) => {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const markersGroupRef = useRef<L.LayerGroup | null>(null);
+  const userMarkerRef = useRef<L.LayerGroup | null>(null);
+  const manualPinRef = useRef<L.Marker | null>(null);
+
+  // Initialize Map
+  useEffect(() => {
+    if (!mapContainerRef.current || mapInstanceRef.current) return;
+
+    const map = L.map(mapContainerRef.current, {
+      center: [center.lat, center.lng],
+      zoom,
+      zoomControl: false, // We will provide our own controls or top-right Leaflet zoom
+      attributionControl: true,
+    });
+
+    // High performance OpenStreetMap carto tile layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
+
+    // Zoom control in top-right
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    const markersGroup = L.layerGroup().addTo(map);
+    const userGroup = L.layerGroup().addTo(map);
+
+    markersGroupRef.current = markersGroup;
+    userMarkerRef.current = userGroup;
+    mapInstanceRef.current = map;
+
+    // Handle pin placement click if enabled
+    map.on('click', async (e: L.LeafletMouseEvent) => {
+      if (!interactivePinPlacement) return;
+
+      const coords: MapCoordinate = { lat: e.latlng.lat, lng: e.latlng.lng };
+
+      if (manualPinRef.current) {
+        manualPinRef.current.setLatLng([coords.lat, coords.lng]);
+      } else {
+        manualPinRef.current = L.marker([coords.lat, coords.lng], {
+          icon: createManualPinIcon(),
+          draggable: true,
+        }).addTo(map);
+
+        manualPinRef.current.on('dragend', async (dragEvent: any) => {
+          const latlng = dragEvent.target.getLatLng();
+          const draggedCoords = { lat: latlng.lat, lng: latlng.lng };
+          const addr = await geocodingService.reverseGeocode(draggedCoords);
+          if (onPinPlaced) onPinPlaced(draggedCoords, addr);
+        });
+      }
+
+      const address = await geocodingService.reverseGeocode(coords);
+      if (onPinPlaced) {
+        onPinPlaced(coords, address);
+      }
+    });
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+    };
+  }, []);
+
+  // Update center and zoom when props change
+  useEffect(() => {
+    if (!mapInstanceRef.current) return;
+    mapInstanceRef.current.setView([center.lat, center.lng], zoom, {
+      animate: true,
+    });
+  }, [center.lat, center.lng, zoom]);
+
+  // Update Markers
+  useEffect(() => {
+    if (!mapInstanceRef.current || !markersGroupRef.current) return;
+    markersGroupRef.current.clearLayers();
+
+    markers.forEach((item) => {
+      const isSelected = item.id === selectedMarkerId;
+      const marker = L.marker([item.coordinates.lat, item.coordinates.lng], {
+        icon: createHazardDivIcon(item.category, isSelected),
+        title: item.category,
+      });
+
+      marker.on('click', () => {
+        if (onMarkerClick) {
+          onMarkerClick(item);
+        }
+      });
+
+      // Bind rich popup
+      marker.bindPopup(`
+        <div style="font-family: inherit; font-size: 12px; line-height: 1.4; max-width: 200px;">
+          <div style="font-weight: 700; color: #102A46; margin-bottom: 2px;">${item.category}</div>
+          <div style="color: #64748B; font-size: 11px; margin-bottom: 4px;">${item.location}</div>
+          <div style="display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #E2E8F0; color: #334155;">
+            ${item.status}
+          </div>
+        </div>
+      `);
+
+      markersGroupRef.current?.addLayer(marker);
+    });
+  }, [markers, selectedMarkerId, onMarkerClick]);
+
+  // Update User Location
+  useEffect(() => {
+    if (!mapInstanceRef.current || !userMarkerRef.current) return;
+    userMarkerRef.current.clearLayers();
+
+    if (userLocation) {
+      const userMarker = L.marker([userLocation.lat, userLocation.lng], {
+        icon: createUserLocationIcon(),
+        title: 'Your Device Location',
+      });
+      userMarkerRef.current.addLayer(userMarker);
+
+      if (userAccuracy) {
+        const accuracyCircle = L.circle([userLocation.lat, userLocation.lng], {
+          radius: userAccuracy,
+          color: '#0284C7',
+          fillColor: '#0284C7',
+          fillOpacity: 0.12,
+          weight: 1.5,
+        });
+        userMarkerRef.current.addLayer(accuracyCircle);
+      }
+    }
+  }, [userLocation, userAccuracy]);
+
+  return (
+    <div className={`relative rounded-2xl overflow-hidden border border-slate-200 ${className}`}>
+      <div ref={mapContainerRef} className="w-full h-full z-0" />
+      {interactivePinPlacement && (
+        <div className="absolute bottom-2.5 left-2.5 z-[1000] bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold text-[#102A46] shadow-sm flex items-center gap-1.5 pointer-events-none">
+          <span className="w-2 h-2 rounded-full bg-[#F58220] animate-ping" />
+          Click on map to pin exact road location
+        </div>
+      )}
+    </div>
+  );
+};

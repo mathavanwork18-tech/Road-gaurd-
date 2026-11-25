@@ -1,0 +1,12 @@
+{
+  "name": "roadguard-india",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RoadGuard India - Road Safety & Incident Reporting Platform",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview",
+    "test:i18n": "npm --prefix frontend run test:i18n"
+  }
+}

@@ -1,0 +1,34 @@
+import React, { useState } from 'react';
+import { Outlet } from 'react-router-dom';
+import { TopNavbar } from '../navigation/TopNavbar';
+import { Sidebar } from '../navigation/Sidebar';
+
+interface PoliceLayoutProps {
+  onReplaySplash?: () => void;
+}
+
+export const PoliceLayout: React.FC<PoliceLayoutProps> = ({ onReplaySplash }) => {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F1F5F9]">
+      <TopNavbar
+        role="police"
+        onToggleSidebar={() => setSidebarOpen(true)}
+        onReplaySplash={onReplaySplash}
+      />
+
+      <div className="flex-1 flex max-w-7xl w-full mx-auto">
+        <Sidebar
+          role="police"
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+        />
+
+        <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 pb-10">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+};
