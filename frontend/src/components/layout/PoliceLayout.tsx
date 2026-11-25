@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { TopNavbar } from '../navigation/TopNavbar';
 import { Sidebar } from '../navigation/Sidebar';
+import { PoliceMobileNavigation } from '../navigation/PoliceMobileNavigation';
 
 interface PoliceLayoutProps {
   onReplaySplash?: () => void;
@@ -25,10 +26,13 @@ export const PoliceLayout: React.FC<PoliceLayoutProps> = ({ onReplaySplash }) =>
           onClose={() => setSidebarOpen(false)}
         />
 
-        <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 pb-10">
+        <main className="flex-1 min-w-0 px-3.5 py-4 sm:px-6 lg:px-8 pb-24 lg:pb-10">
           <Outlet />
         </main>
       </div>
+
+      {/* Dedicated Police Mobile Bottom Navigation */}
+      <PoliceMobileNavigation />
     </div>
   );
 };

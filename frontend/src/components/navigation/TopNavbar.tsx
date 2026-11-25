@@ -176,22 +176,26 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             onClick={() => navigate(role === 'police' ? '/police/report-management' : '/notifications')}
           />
 
-          {/* Switch Role or Profile */}
+          {/* Switch Role or Profile (Visible and accessible on both mobile and desktop) */}
           {role === 'public' ? (
             <Link
               to="/police/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#102A46] text-white text-xs font-semibold hover:bg-[#1A3F66] active:scale-95 transition-all shadow-sm focus-ring"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-[#102A46] text-white text-xs font-semibold hover:bg-[#1A3F66] active:scale-95 transition-all shadow-sm focus-ring"
+              title={t.nav.police_demo}
             >
               <AppIcon name="Shield" size={13} className="text-[#F58220]" />
-              <span>{t.nav.police_demo}</span>
+              <span className="hidden sm:inline">{t.nav.police_demo}</span>
+              <span className="sm:hidden font-bold">Police</span>
             </Link>
           ) : (
             <Link
               to="/dashboard"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-100 text-[#102A46] text-xs font-semibold hover:bg-slate-200 active:scale-95 transition-all focus-ring"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-slate-100 text-[#102A46] text-xs font-semibold hover:bg-slate-200 active:scale-95 transition-all focus-ring"
+              title={t.nav.public_view}
             >
               <AppIcon name="ArrowLeft" size={13} />
-              <span>{t.nav.public_view}</span>
+              <span className="hidden sm:inline">{t.nav.public_view}</span>
+              <span className="sm:hidden font-bold">Citizen</span>
             </Link>
           )}
         </div>

@@ -56,6 +56,32 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
+        {/* Official Police Portal Access (Mobile & Quick Switch) */}
+        <div className="card-elevated p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#102A46] to-[#1A3F66] text-white rounded-3xl shadow-md">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-[#FFA048] text-[10px] font-bold uppercase tracking-wider">
+              <AppIcon name="Shield" size={12} />
+              <span>Official Access</span>
+            </div>
+            <h3 className="text-sm sm:text-base font-bold text-white">
+              {t.nav?.police_official_portal || 'Traffic Police Official Portal'}
+            </h3>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Access the official enforcement desk, review pending citizen reports, and analyze traffic risk intelligence.
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              playHapticFeedback();
+              navigate('/police/login');
+            }}
+            className="btn-base px-4 py-2.5 rounded-xl bg-[#F58220] hover:bg-[#FFA048] text-white text-xs font-bold shadow-md shrink-0 active:scale-95 transition-all self-start sm:self-auto flex items-center gap-2 focus-ring"
+          >
+            <AppIcon name="ShieldCheck" size={16} />
+            <span>{t.nav?.police_demo || 'Enter Police Portal'}</span>
+          </button>
+        </div>
+
         {/* PWA Install App Action Section */}
         <InstallAppButton variant="profile" />
 

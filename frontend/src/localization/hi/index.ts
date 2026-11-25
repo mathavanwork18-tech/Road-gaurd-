@@ -51,6 +51,14 @@ export const hi: typeof en = {
     safety_analytics: 'दुर्घटना एवं सुरक्षा एनालिटिक्स',
     live_heatmap: 'लाइव घटना हीटमैप',
     exit_to_public: 'नागरिक दृश्य पर वापस जाएं',
+    report: 'रिपोर्ट',
+    profile_short: 'प्रोफ़ाइल',
+    action_sheet_title: 'नई रिपोर्ट दर्ज करें',
+    action_sheet_subtitle: 'उस घटना का प्रकार चुनें जिसकी आप रिपोर्ट करना चाहते हैं',
+    report_violation_card_title: 'यातायात उल्लंघन',
+    report_violation_card_desc: 'सिग्नल तोड़ना, लापरवाही से गाड़ी चलाना, अवैध पार्किंग या तेज गति',
+    report_hazard_card_title: 'सड़क का खतरा',
+    report_hazard_card_desc: 'गड्ढे, खराब स्ट्रीटलाइट्स, जलभराव या क्षतिग्रस्त सड़कें',
   },
 
   common: {

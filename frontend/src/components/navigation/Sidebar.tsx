@@ -25,6 +25,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { to: '/community-updates', label: t.nav.community, icon: 'Radio' },
     { to: '/notifications', label: t.nav.notifications, icon: 'Bell' },
     { to: '/profile', label: t.nav.profile, icon: 'User' },
+    { to: '/police/login', label: t.nav.police_demo || 'Police Portal', icon: 'Shield' },
   ];
 
   const policeLinks = [

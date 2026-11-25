@@ -15,6 +15,7 @@ import { ReportManagementPage } from '../../pages/police/report-management/Repor
 import { PoliceAnalyticsPage } from '../../pages/police/analytics/PoliceAnalyticsPage';
 import { AppLayout } from '../../components/layout/AppLayout';
 import { PoliceLayout } from '../../components/layout/PoliceLayout';
+import { ScrollToTop } from '../../components/navigation/ScrollToTop';
 
 interface AppRouterProps {
   onReplaySplash: () => void;
@@ -22,9 +23,11 @@ interface AppRouterProps {
 
 export const AppRouter: React.FC<AppRouterProps> = ({ onReplaySplash }) => {
   return (
-    <Routes>
-      {/* Welcome Screen */}
-      <Route path="/" element={<WelcomePage />} />
+    <>
+      <ScrollToTop />
+      <Routes>
+        {/* Welcome Screen */}
+        <Route path="/" element={<WelcomePage />} />
 
       {/* Public Citizen Flow with Layout */}
       <Route element={<AppLayout onReplaySplash={onReplaySplash} />}>
@@ -49,5 +52,6 @@ export const AppRouter: React.FC<AppRouterProps> = ({ onReplaySplash }) => {
       {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+  </>
   );
 };

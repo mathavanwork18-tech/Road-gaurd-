@@ -51,6 +51,14 @@ export const ta: typeof en = {
     safety_analytics: 'விபத்து மற்றும் பாதுகாப்பு புள்ளிவிவரம்',
     live_heatmap: 'நேரலை விபத்து வரைபடம்',
     exit_to_public: 'பொதுமக்கள் பார்வைக்கு திரும்பு',
+    report: 'புகார்',
+    profile_short: 'சுயவிவரம்',
+    action_sheet_title: 'புதிய புகார் அளிக்கவும்',
+    action_sheet_subtitle: 'நீங்கள் புகாரளிக்க விரும்பும் சம்பவத்தின் வகையைத் தேர்ந்தெடுக்கவும்',
+    report_violation_card_title: 'போக்குவரத்து விதிமீறல்',
+    report_violation_card_desc: 'சிக்னல் மீறல், கவனக்குறைவாக வாகனம் ஓட்டுதல், விதிமீறிய நிறுத்தம்',
+    report_hazard_card_title: 'சாலை ஆபத்து',
+    report_hazard_card_desc: 'குழிகள், உடைந்த தெருவிளக்குகள், தேங்கிய நீர் அல்லது சேதமடைந்த சாலைகள்',
   },
 
   common: {

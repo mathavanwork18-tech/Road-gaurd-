@@ -177,7 +177,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
           </div>
 
           {/* Interactive Map View */}
-          <div className="h-56 rounded-xl overflow-hidden shadow-inner">
+          <div className="h-56 rounded-xl overflow-hidden shadow-inner bg-gradient-to-br from-slate-100/80 to-blue-50/40 backdrop-blur-sm border border-slate-200/80">
             <MapView
               center={currentCoords}
               zoom={15}
@@ -185,7 +185,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               onPinPlaced={handlePinPlaced}
               userLocation={currentCoords}
               userAccuracy={accuracy}
-              className="h-full"
+              className="h-full border-none bg-transparent"
             />
           </div>
           <div className="flex items-center justify-between text-[11px] text-slate-500 px-1">

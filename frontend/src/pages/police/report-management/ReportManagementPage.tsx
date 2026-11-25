@@ -73,14 +73,14 @@ export const ReportManagementPage: React.FC = () => {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full md:w-auto">
             <select
               value={typeFilter}
               onChange={(e) => {
                 playHapticFeedback();
                 setTypeFilter(e.target.value);
               }}
-              className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus-ring"
+              className="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus-ring"
             >
               <option value="All">{t.police.filter_all_types}</option>
               <option value="violation">{t.police.filter_violations_only}</option>
@@ -93,7 +93,7 @@ export const ReportManagementPage: React.FC = () => {
                 playHapticFeedback();
                 setStatusFilter(e.target.value);
               }}
-              className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus-ring"
+              className="w-full sm:w-auto px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus-ring"
             >
               <option value="All">{t.police.filter_all_statuses}</option>
               <option value="Pending">{translateStatus('Pending')}</option>
@@ -105,8 +105,75 @@ export const ReportManagementPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Reports Table */}
-        <div className="card-elevated overflow-hidden border border-slate-200 rounded-3xl shadow-card">
+        {/* Reports Content: Responsive Mobile Cards + Desktop Table */}
+        {/* Mobile View: Cards (hidden on md and above) */}
+        <div className="md:hidden space-y-3">
+          {filtered.length > 0 ? (
+            filtered.map((r) => (
+              <div
+                key={r.id}
+                className="card-elevated p-4 rounded-2xl border border-slate-200 bg-white space-y-3 shadow-xs"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-0.5 min-w-0">
+                    <span className="font-mono font-bold text-xs text-[#102A46] bg-slate-100 px-2 py-0.5 rounded-lg">
+                      {r.id}
+                    </span>
+                    <h3 className="font-extrabold text-sm text-[#17212B] pt-1 leading-snug">
+                      {translateCategory(r.category)}
+                    </h3>
+                  </div>
+                  <StatusBadge status={r.status} size="sm" />
+                </div>
+
+                <div className="space-y-1 text-xs text-slate-600">
+                  <div className="flex items-center gap-1.5">
+                    <AppIcon name="MapPin" size={13} className="text-[#F58220] shrink-0" />
+                    <span className="truncate">{r.location}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                    <span className="capitalize font-semibold text-slate-600">
+                      {r.type === 'violation' ? t.modals.traffic_violation : t.modals.road_hazard}
+                    </span>
+                    <span>{formatDate(r.date.split(' ')[0])}</span>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playHapticFeedback();
+                      setDetailReport(r);
+                    }}
+                    className="py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 active:scale-95 transition-all text-center flex items-center justify-center gap-1 focus-ring"
+                  >
+                    <AppIcon name="Eye" size={13} />
+                    <span>{t.common.details}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playHapticFeedback();
+                      setReviewReport(r);
+                    }}
+                    className="py-2.5 px-3 rounded-xl bg-[#102A46] text-white text-xs font-bold hover:bg-[#1A3F66] active:scale-95 transition-all shadow-xs text-center flex items-center justify-center gap-1 focus-ring"
+                  >
+                    <AppIcon name="CheckCircle2" size={13} className="text-[#F58220]" />
+                    <span>{t.common.action}</span>
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-xs text-slate-500">
+              No reports match your filters.
+            </div>
+          )}
+        </div>
+
+        {/* Desktop View: Table (hidden on mobile, visible on md+) */}
+        <div className="hidden md:block card-elevated overflow-hidden border border-slate-200 rounded-3xl shadow-card">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">

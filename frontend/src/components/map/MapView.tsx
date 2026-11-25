@@ -29,17 +29,32 @@ export const MapView: React.FC<MapViewProps> = ({
     const map = L.map(mapContainerRef.current, {
       center: [center.lat, center.lng],
       zoom,
-      zoomControl: false, // We will provide our own controls or top-right Leaflet zoom
+      zoomControl: false,
       attributionControl: true,
+      inertia: true,
+      inertiaDeceleration: 3200,
+      easeLinearity: 0.25,
+      zoomAnimation: true,
+      fadeAnimation: true,
+      markerZoomAnimation: true,
     });
 
-    // High performance OpenStreetMap carto tile layer
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    // Crisp high-DPI retina carto voyager tile layer with transparent blending
+    const isRetina = typeof window !== 'undefined' && (window.devicePixelRatio > 1.25);
+    const tileUrl = isRetina
+      ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png'
+      : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+
+    L.tileLayer(tileUrl, {
+      maxZoom: 20,
+      subdomains: 'abcd',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+      detectRetina: true,
+      crossOrigin: true,
+      className: 'map-tiles-transparent',
     }).addTo(map);
 
-    // Zoom control in top-right
+    // Zoom control in top-right with sleek styling
     L.control.zoom({ position: 'topright' }).addTo(map);
 
     const markersGroup = L.layerGroup().addTo(map);
@@ -150,10 +165,10 @@ export const MapView: React.FC<MapViewProps> = ({
   }, [userLocation, userAccuracy]);
 
   return (
-    <div className={`relative rounded-2xl overflow-hidden border border-slate-200 ${className}`}>
-      <div ref={mapContainerRef} className="w-full h-full z-0" />
+    <div className={`relative rounded-2xl overflow-hidden ${className}`}>
+      <div ref={mapContainerRef} className="w-full h-full z-0 bg-transparent" />
       {interactivePinPlacement && (
-        <div className="absolute bottom-2.5 left-2.5 z-[1000] bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-semibold text-[#102A46] shadow-sm flex items-center gap-1.5 pointer-events-none">
+        <div className="absolute bottom-2.5 left-2.5 z-[1000] bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-200/80 text-[11px] font-semibold text-[#102A46] shadow-sm flex items-center gap-1.5 pointer-events-none">
           <span className="w-2 h-2 rounded-full bg-[#F58220] animate-ping" />
           Click on map to pin exact road location
         </div>

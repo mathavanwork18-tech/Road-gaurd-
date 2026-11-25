@@ -49,6 +49,14 @@ export const en = {
     safety_analytics: 'Accident & Safety Analytics',
     live_heatmap: 'Live Incident Heatmap',
     exit_to_public: 'Exit to Public View',
+    report: 'Report',
+    profile_short: 'Profile',
+    action_sheet_title: 'Create a Report',
+    action_sheet_subtitle: 'Select the type of incident you want to report',
+    report_violation_card_title: 'Traffic Violation',
+    report_violation_card_desc: 'Signal jumping, reckless driving, illegal parking, or speeding',
+    report_hazard_card_title: 'Road Hazard',
+    report_hazard_card_desc: 'Potholes, broken streetlights, waterlogging, or damaged roads',
   },
 
   common: {

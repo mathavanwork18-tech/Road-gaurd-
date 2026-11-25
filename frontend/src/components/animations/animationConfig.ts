@@ -23,10 +23,21 @@ export const ANIMATION_CONFIG = {
 } as const;
 
 /**
- * Optional subtle tactile audio feedback using native Web Audio API (zero external assets).
- * Synthesizes a tiny 40ms high-pitch pop (450Hz -> 100Hz) at very low volume (0.02).
+ * Dual Tactile Feedback:
+ * 1. Physical vibration tap for real mobile devices (8ms micro-pulse via Navigator.vibrate)
+ * 2. Subtle high-definition tactile click using native Web Audio API (zero external assets).
  */
 export const playHapticFeedback = () => {
+  // Real physical vibration for mobile devices
+  try {
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(8);
+    }
+  } catch {
+    // Ignore unsupported vibration
+  }
+
+  // Subtle synthesized audio click
   try {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;

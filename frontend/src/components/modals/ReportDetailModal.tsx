@@ -165,13 +165,13 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-100 flex items-center justify-end gap-2.5 bg-slate-50/80">
+        <div className="p-4 border-t border-slate-100 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 bg-slate-50/80">
           <button
             onClick={() => {
               playHapticFeedback();
               onClose();
             }}
-            className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 active:scale-95 transition-all focus-ring"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 active:scale-95 transition-all focus-ring text-center justify-center flex items-center"
           >
             {t.common.close}
           </button>
@@ -179,10 +179,10 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
             <button
               onClick={() => {
                 playHapticFeedback();
-                onClose();
                 onPoliceAction();
+                onClose();
               }}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#102A46] hover:bg-[#1A3F66] active:scale-95 transition-all flex items-center gap-1.5 shadow-sm focus-ring"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#102A46] hover:bg-[#1A3F66] active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-sm focus-ring"
             >
               <AppIcon name="CheckSquare" size={16} />
               <span>{t.modals.take_police_action}</span>

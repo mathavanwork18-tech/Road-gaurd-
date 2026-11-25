@@ -65,14 +65,14 @@ export const OfficerReviewModal: React.FC<OfficerReviewModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-md animate-fade-in"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-scale-up border border-slate-100"
+        className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-scale-up border border-slate-100"
       >
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-[#102A46] text-white">
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-[#102A46] text-white shrink-0">
           <div className="flex items-center gap-2">
             <AppIcon name="Shield" size={20} className="text-[#F58220]" />
             <div>
@@ -92,8 +92,8 @@ export const OfficerReviewModal: React.FC<OfficerReviewModalProps> = ({
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+        {/* Form Body with Smooth Mobile Overflow Scroll */}
+        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
           <div>
             <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1.5">
               {t.modals.select_status_label}
@@ -150,22 +150,22 @@ export const OfficerReviewModal: React.FC<OfficerReviewModalProps> = ({
             {t.modals.demo_action_note}
           </div>
 
-          {/* Footer Buttons */}
-          <div className="pt-2 flex items-center justify-end gap-2.5">
+          {/* Footer Buttons with full-width mobile tap targets */}
+          <div className="pt-2 grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5">
             <button
               type="button"
               onClick={() => {
                 playHapticFeedback();
                 onClose();
               }}
-              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 active:scale-95 transition-all"
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 active:scale-95 transition-all text-center justify-center flex items-center"
             >
               {t.common.cancel}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#078A32] hover:bg-[#0AAB3E] active:scale-95 transition-all shadow-md flex items-center gap-1.5 focus-ring"
+              className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#078A32] hover:bg-[#0AAB3E] active:scale-95 transition-all shadow-md flex items-center justify-center gap-1.5 focus-ring"
             >
               {isSubmitting ? (
                 <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

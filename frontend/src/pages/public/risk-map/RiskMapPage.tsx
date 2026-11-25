@@ -182,10 +182,10 @@ export const RiskMapPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Main Map Container */}
-        <div className="relative flex-1 rounded-3xl overflow-hidden border border-slate-200 shadow-card bg-[#E5ECF4] flex flex-col lg:flex-row">
+        {/* Main Map Container with Transparent Adaptive Backdrop */}
+        <div className="relative flex-1 min-h-[380px] rounded-3xl overflow-hidden border border-slate-200 shadow-card bg-gradient-to-br from-slate-100/70 via-blue-50/40 to-slate-200/60 backdrop-blur-md flex flex-col lg:flex-row">
           {/* Interactive Map Component */}
-          <div className="relative flex-1 h-64 lg:h-full">
+          <div className="relative flex-1 h-72 sm:h-80 lg:h-full bg-transparent">
             <MapView
               center={mapCenter}
               zoom={mapZoom}
@@ -194,7 +194,7 @@ export const RiskMapPage: React.FC = () => {
               onMarkerClick={handleMarkerClick}
               userLocation={userLocation}
               userAccuracy={userAccuracy}
-              className="w-full h-full rounded-none border-none"
+              className="w-full h-full rounded-none border-none bg-transparent"
             />
           </div>
 

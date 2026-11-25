@@ -46,13 +46,13 @@ export const PoliceDashboard: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 pt-2 sm:pt-0">
             <button
               onClick={() => {
                 playHapticFeedback();
                 navigate('/police/report-management');
               }}
-              className="btn-base px-4 py-2 bg-[#102A46] text-white text-xs font-semibold rounded-xl active-press shadow-sm focus-ring"
+              className="btn-base px-3 sm:px-4 py-2.5 sm:py-2 bg-[#102A46] text-white text-xs font-semibold rounded-xl active-press shadow-sm focus-ring flex items-center justify-center gap-1.5"
             >
               <AppIcon name="ListFilter" size={14} />
               <span>{t.police.full_queue_btn}</span>
@@ -62,7 +62,7 @@ export const PoliceDashboard: React.FC = () => {
                 playHapticFeedback();
                 navigate('/police/analytics');
               }}
-              className="btn-base px-4 py-2 bg-[#078A32] text-white text-xs font-semibold rounded-xl active-press shadow-sm focus-ring"
+              className="btn-base px-3 sm:px-4 py-2.5 sm:py-2 bg-[#078A32] text-white text-xs font-semibold rounded-xl active-press shadow-sm focus-ring flex items-center justify-center gap-1.5"
             >
               <AppIcon name="BarChart3" size={14} />
               <span>{t.police.safety_analytics_btn}</span>
@@ -135,13 +135,13 @@ export const PoliceDashboard: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end md:self-center shrink-0">
+                <div className="flex items-center gap-2 w-full sm:w-auto sm:self-center shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                   <button
                     onClick={() => {
                       playHapticFeedback();
                       setDetailReport(r);
                     }}
-                    className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 active:scale-95 transition-all focus-ring"
+                    className="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 active:scale-95 transition-all focus-ring text-center"
                   >
                     {t.police.view_details}
                   </button>
@@ -150,7 +150,7 @@ export const PoliceDashboard: React.FC = () => {
                       playHapticFeedback();
                       setReviewReport(r);
                     }}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#102A46] text-white text-xs font-semibold hover:bg-[#1A3F66] active:scale-95 transition-all flex items-center gap-1.5 shadow-sm focus-ring"
+                    className="flex-1 sm:flex-initial px-3.5 py-2 sm:py-1.5 rounded-xl bg-[#102A46] text-white text-xs font-semibold hover:bg-[#1A3F66] active:scale-95 transition-all flex items-center justify-center gap-1.5 shadow-sm focus-ring"
                   >
                     <AppIcon name="Edit3" size={13} />
                     <span>{t.police.review_verify}</span>
