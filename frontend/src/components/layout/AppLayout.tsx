@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { TopNavbar } from '../navigation/TopNavbar';
 import { MobileNavigation } from '../navigation/MobileNavigation';
 import { Sidebar } from '../navigation/Sidebar';
+import { RouteErrorBoundary } from '../../app/error-boundaries/RouteErrorBoundary';
 
 interface AppLayoutProps {
   onReplaySplash?: () => void;
@@ -27,9 +28,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ onReplaySplash }) => {
           onClose={() => setSidebarOpen(false)}
         />
 
-        {/* Main Content Area */}
+        {/* Main Content Area Protected by Route Error Boundary */}
         <main className="flex-1 min-w-0 px-4 py-5 sm:px-6 lg:px-8 pb-24 lg:pb-10">
-          <Outlet />
+          <RouteErrorBoundary routeName="public">
+            <Outlet />
+          </RouteErrorBoundary>
         </main>
       </div>
 

@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { TopNavbar } from '../navigation/TopNavbar';
 import { Sidebar } from '../navigation/Sidebar';
 import { PoliceMobileNavigation } from '../navigation/PoliceMobileNavigation';
+import { RouteErrorBoundary } from '../../app/error-boundaries/RouteErrorBoundary';
 
 interface PoliceLayoutProps {
   onReplaySplash?: () => void;
@@ -27,7 +28,9 @@ export const PoliceLayout: React.FC<PoliceLayoutProps> = ({ onReplaySplash }) =>
         />
 
         <main className="flex-1 min-w-0 px-3.5 py-4 sm:px-6 lg:px-8 pb-24 lg:pb-10">
-          <Outlet />
+          <RouteErrorBoundary routeName="police">
+            <Outlet />
+          </RouteErrorBoundary>
         </main>
       </div>
 

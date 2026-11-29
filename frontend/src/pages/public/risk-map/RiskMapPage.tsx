@@ -9,6 +9,7 @@ import { RoadMap } from '../../../features/road-map/components/RoadMap';
 import { RoadIssue, GeoCoordinate } from '../../../features/road-map/types/roadMap.types';
 import { geocodingService } from '../../../services/location/reverseGeocoding';
 import { GeocodingSearchResult } from '../../../services/location/locationTypes';
+import { FeatureErrorBoundary } from '../../../app/error-boundaries/FeatureErrorBoundary';
 
 export const RiskMapPage: React.FC = () => {
   const { t } = useLanguage();
@@ -113,11 +114,13 @@ export const RiskMapPage: React.FC = () => {
 
         {/* Master Live Road Map Container */}
         <div className="relative flex-1 min-h-[420px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-card bg-gradient-to-br from-slate-100/70 via-blue-50/40 to-slate-200/60 backdrop-blur-md">
-          <RoadMap
-            className="w-full h-full min-h-[420px]"
-            targetLocation={targetLocation}
-            onViewFullDetails={handleOpenDetails}
-          />
+          <FeatureErrorBoundary featureName="Live Road Hazard Map">
+            <RoadMap
+              className="w-full h-full min-h-[420px]"
+              targetLocation={targetLocation}
+              onViewFullDetails={handleOpenDetails}
+            />
+          </FeatureErrorBoundary>
         </div>
       </div>
 
