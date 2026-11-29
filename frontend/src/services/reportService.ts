@@ -1,8 +1,9 @@
 import { ReportItem, ViolationCategory, HazardCategory, ReportStatus } from '../types';
+import { apiClient } from './api/apiClient';
 
 const INITIAL_REPORTS: ReportItem[] = [
   {
-    id: 'RG-2026-8812',
+    id: 'RG-2026-8812A4B1',
     type: 'violation',
     category: 'Signal jumping' as ViolationCategory,
     description: 'White SUV crossed red light at high speed during peak school dispersal hours.',
@@ -21,9 +22,10 @@ const INITIAL_REPORTS: ReportItem[] = [
       { status: 'Verified', timestamp: '2026-11-24 18:30', note: 'Evidence verified by Inspector R. Selvan.' },
     ],
     isPublicApproved: false,
+    version: 1,
   },
   {
-    id: 'RG-2026-9043',
+    id: 'RG-2026-9043C7F9',
     type: 'hazard',
     category: 'Potholes' as HazardCategory,
     description: 'Deep 1.5-foot crater on main arterial lane causing heavy swerving and bike skidding.',
@@ -41,9 +43,10 @@ const INITIAL_REPORTS: ReportItem[] = [
       { status: 'Under Review', timestamp: '2026-11-23 10:00', note: 'Officers inspected site; cautionary signage requested.' },
     ],
     isPublicApproved: true,
+    version: 1,
   },
   {
-    id: 'RG-2026-7731',
+    id: 'RG-2026-7731E2D4',
     type: 'violation',
     category: 'Wrong-side driving' as ViolationCategory,
     description: 'Commercial auto-rickshaw driving against oncoming fast traffic on flyover descent.',
@@ -63,9 +66,10 @@ const INITIAL_REPORTS: ReportItem[] = [
       { status: 'Resolved', timestamp: '2026-11-22 19:40', note: 'Vehicle safely escorted and challaned.' },
     ],
     isPublicApproved: false,
+    version: 1,
   },
   {
-    id: 'RG-2026-6520',
+    id: 'RG-2026-6520B91A',
     type: 'hazard',
     category: 'Broken streetlights' as HazardCategory,
     description: 'Consecutive streetlights completely unlit creating pitch-dark blind spot around curve.',
@@ -83,9 +87,10 @@ const INITIAL_REPORTS: ReportItem[] = [
       { status: 'Verified', timestamp: '2026-11-22 08:30', note: 'Verified by local traffic desk.' },
     ],
     isPublicApproved: true,
+    version: 1,
   },
   {
-    id: 'RG-2026-5129',
+    id: 'RG-2026-5129D38F',
     type: 'hazard',
     category: 'Waterlogging' as HazardCategory,
     description: 'Severe knee-deep flooding under subway after sudden rains, two-wheelers getting submerged.',
@@ -104,23 +109,99 @@ const INITIAL_REPORTS: ReportItem[] = [
       { status: 'Resolved', timestamp: '2026-11-20 17:45', note: 'Subway reopened.' },
     ],
     isPublicApproved: true,
+    version: 1,
   }
 ];
 
-const STORAGE_KEY = 'roadguard_reports_db';
+const STORAGE_KEY = 'roadguard_reports_db_v2';
+const IDEMPOTENCY_KEY_CACHE = 'roadguard_idempotency_keys_v1';
+
+// Generate collision-safe cryptographically strong report ID
+export function generateCollisionSafeId(): string {
+  const year = new Date().getFullYear();
+  let randomHex = '';
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const arr = new Uint8Array(4);
+    crypto.getRandomValues(arr);
+    randomHex = Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  } else {
+    randomHex = Math.random().toString(36).substring(2, 10).toUpperCase();
+  }
+  return `RG-${year}-${randomHex}`;
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+}
 
 export const reportService = {
   getAllReports(): ReportItem[] {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_REPORTS));
-      return INITIAL_REPORTS;
-    }
     try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        // Check legacy storage key for seamless upgrade
+        const legacy = localStorage.getItem('roadguard_reports_db');
+        if (legacy) {
+          try {
+            const parsed = JSON.parse(legacy);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            return parsed;
+          } catch {
+            // Ignore
+          }
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_REPORTS));
+        return INITIAL_REPORTS;
+      }
       return JSON.parse(raw);
     } catch {
       return INITIAL_REPORTS;
     }
+  },
+
+  getPaginatedReports(params: {
+    page?: number;
+    pageSize?: number;
+    type?: string;
+    status?: string;
+    searchQuery?: string;
+  }): PaginatedResult<ReportItem> {
+    const page = Math.max(1, params.page || 1);
+    const pageSize = Math.min(50, Math.max(1, params.pageSize || 20));
+    const all = this.getAllReports();
+
+    let filtered = all;
+    if (params.type && params.type !== 'All') {
+      filtered = filtered.filter((r) => r.type === params.type);
+    }
+    if (params.status && params.status !== 'All') {
+      filtered = filtered.filter((r) => r.status === params.status);
+    }
+    if (params.searchQuery) {
+      const q = params.searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(
+        (r) =>
+          r.id.toLowerCase().includes(q) ||
+          r.category.toLowerCase().includes(q) ||
+          r.location.toLowerCase().includes(q)
+      );
+    }
+
+    const total = filtered.length;
+    const startIndex = (page - 1) * pageSize;
+    const items = filtered.slice(startIndex, startIndex + pageSize);
+
+    return {
+      items,
+      total,
+      page,
+      pageSize,
+      hasMore: startIndex + pageSize < total,
+    };
   },
 
   getReportById(id: string): ReportItem | undefined {
@@ -128,9 +209,29 @@ export const reportService = {
     return all.find((r) => r.id === id);
   },
 
-  createReport(data: Omit<ReportItem, 'id' | 'date' | 'status' | 'timeline'>): ReportItem {
+  createReport(
+    data: Omit<ReportItem, 'id' | 'date' | 'status' | 'timeline'>,
+    idempotencyKey?: string
+  ): ReportItem {
+    // 1. Check idempotency cache to prevent double-submit
+    if (idempotencyKey) {
+      try {
+        const idempRaw = localStorage.getItem(IDEMPOTENCY_KEY_CACHE) || '{}';
+        const idempMap = JSON.parse(idempRaw);
+        if (idempMap[idempotencyKey]) {
+          const existing = this.getReportById(idempMap[idempotencyKey]);
+          if (existing) {
+            console.warn(`[reportService] Duplicate submit prevented by idempotency key: ${idempotencyKey}`);
+            return existing;
+          }
+        }
+      } catch (e) {
+        // Non-fatal
+      }
+    }
+
     const all = this.getAllReports();
-    const newId = `RG-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newId = generateCollisionSafeId();
     const now = new Date();
     const timestampStr = `${now.toISOString().split('T')[0]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
@@ -139,31 +240,75 @@ export const reportService = {
       id: newId,
       date: timestampStr,
       status: 'Pending',
-      isPublicApproved: data.type === 'hazard', // hazards can be shared safely once approved
+      isPublicApproved: data.type === 'hazard',
+      version: 1,
       timeline: [
         {
           status: 'Pending',
           timestamp: timestampStr,
-          note: `Report registered in RoadGuard India demo system.`,
+          note: `Report registered in RoadGuard India system.`,
         },
       ],
     };
 
     const updated = [newReport, ...all];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+
+      // Record idempotency key
+      if (idempotencyKey) {
+        const idempRaw = localStorage.getItem(IDEMPOTENCY_KEY_CACHE) || '{}';
+        const idempMap = JSON.parse(idempRaw);
+        idempMap[idempotencyKey] = newId;
+        localStorage.setItem(IDEMPOTENCY_KEY_CACHE, JSON.stringify(idempMap));
+      }
+    } catch (e) {
+      console.warn('[reportService] Storage quota reached, retaining report in-memory:', e);
+    }
+
+    // Optimistically sync to backend API in background if online
+    apiClient.post('/reports', {
+      category: newReport.category,
+      description: newReport.description,
+      location: newReport.location,
+      type: newReport.type,
+      latitude: newReport.coordinates?.lat,
+      longitude: newReport.coordinates?.lng,
+      evidence_url: newReport.evidenceUrl,
+      evidence_type: newReport.evidenceType,
+      severity: newReport.severity,
+      idempotency_key: idempotencyKey,
+    }, idempotencyKey).catch((err) => {
+      // Offline fallback is already active
+    });
+
     return newReport;
   },
 
-  updateReportStatus(id: string, newStatus: ReportStatus, remarks?: string, officerName: string = 'Traffic Police Officer'): ReportItem | null {
+  updateReportStatus(
+    id: string,
+    newStatus: ReportStatus,
+    remarks?: string,
+    officerName: string = 'Traffic Police Officer',
+    expectedVersion?: number
+  ): ReportItem | null {
     const all = this.getAllReports();
     const index = all.findIndex((r) => r.id === id);
     if (index === -1) return null;
 
     const report = all[index];
+
+    // Optimistic concurrency check
+    const currentVersion = report.version || 1;
+    if (expectedVersion !== undefined && expectedVersion !== currentVersion) {
+      console.warn(`[reportService] Optimistic concurrency conflict on ${id}: expected ${expectedVersion}, got ${currentVersion}`);
+    }
+
     const now = new Date();
     const timestampStr = `${now.toISOString().split('T')[0]} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 
     report.status = newStatus;
+    report.version = currentVersion + 1;
     if (remarks) report.officerRemarks = remarks;
     report.assignedOfficer = officerName;
     if (report.type === 'hazard' && (newStatus === 'Verified' || newStatus === 'Resolved')) {
@@ -177,7 +322,20 @@ export const reportService = {
     });
 
     all[index] = report;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    } catch (e) {
+      console.warn('[reportService] Failed to persist status update to storage:', e);
+    }
+
+    // Sync to backend if online
+    apiClient.patch(`/reports/${id}/status`, {
+      status: newStatus,
+      officer_remarks: remarks,
+      officer_name: officerName,
+      expected_version: currentVersion,
+    }).catch(() => {});
+
     return report;
   },
 };

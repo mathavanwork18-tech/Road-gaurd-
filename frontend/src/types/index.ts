@@ -51,6 +51,7 @@ export interface ReportItem {
     note: string;
   }[];
   isPublicApproved?: boolean;
+  version?: number;
 }
 
 export interface AppNotification {

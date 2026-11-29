@@ -20,6 +20,12 @@ export const MyReportsPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedReport, setSelectedReport] = useState<ReportItem | null>(null);
   const [drafts, setDrafts] = useState<ReportDraft[]>(draftService.getAllDrafts());
+  const [displayCount, setDisplayCount] = useState<number>(12);
+
+  // Reset pagination when filter or search changes
+  useEffect(() => {
+    setDisplayCount(12);
+  }, [activeTab, searchQuery]);
 
   const handleResumeDraft = (draft: ReportDraft) => {
     playHapticFeedback();
@@ -157,19 +163,39 @@ export const MyReportsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Reports Grid */}
+        {/* Reports Grid with Bounded Pagination */}
         {filteredReports.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredReports.map((report) => (
-              <ReportCard
-                key={report.id}
-                report={report}
-                onClick={() => {
-                  playHapticFeedback();
-                  setSelectedReport(report);
-                }}
-              />
-            ))}
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-[#667085] px-1">
+              <span>
+                Showing {Math.min(displayCount, filteredReports.length)} of {filteredReports.length} reports
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredReports.slice(0, displayCount).map((report) => (
+                <ReportCard
+                  key={report.id}
+                  report={report}
+                  onClick={() => {
+                    playHapticFeedback();
+                    setSelectedReport(report);
+                  }}
+                />
+              ))}
+            </div>
+            {displayCount < filteredReports.length && (
+              <div className="flex justify-center pt-2">
+                <button
+                  onClick={() => {
+                    playHapticFeedback();
+                    setDisplayCount((prev) => prev + 12);
+                  }}
+                  className="btn-base px-6 py-2.5 bg-white border border-slate-300 hover:border-slate-400 text-[#102A46] rounded-xl text-xs sm:text-sm font-semibold shadow-sm focus-ring active-press"
+                >
+                  Load More Reports ({filteredReports.length - displayCount} remaining)
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <EmptyState

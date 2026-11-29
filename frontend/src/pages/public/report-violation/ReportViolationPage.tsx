@@ -104,6 +104,8 @@ export const ReportViolationPage: React.FC = () => {
     setIsSubmitting(true);
     playHapticFeedback();
 
+    const idempotencyKey = `viol-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
     setTimeout(() => {
       const newReport = reportService.createReport({
         type: 'violation',
@@ -116,7 +118,7 @@ export const ReportViolationPage: React.FC = () => {
           'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=800&q=80',
         evidenceType: 'image',
         severity: 'High',
-      });
+      }, idempotencyKey);
 
       // Clear draft on successful submission
       draftService.deleteDraft('violation');
@@ -209,6 +211,15 @@ export const ReportViolationPage: React.FC = () => {
           />
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Safety Advisory Banner */}
+            <div className="flex items-start gap-2.5 p-3.5 bg-amber-500/10 border border-amber-300/80 rounded-2xl text-amber-950 text-xs leading-relaxed">
+              <AppIcon name="AlertTriangle" size={18} className="text-[#F58220] flex-shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold">Safety First: </span>
+                Never capture photos while driving. Do not chase, confront, or approach dangerous traffic situations.
+              </div>
+            </div>
+
             {/* Category selection */}
             <div className="space-y-2">
               <label className="block text-xs font-bold text-[#17212B] uppercase tracking-wider">

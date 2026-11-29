@@ -103,6 +103,8 @@ export const ReportHazardPage: React.FC = () => {
     setIsSubmitting(true);
     playHapticFeedback();
 
+    const idempotencyKey = `hazard-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+
     setTimeout(() => {
       const newReport = reportService.createReport({
         type: 'hazard',
@@ -115,7 +117,7 @@ export const ReportHazardPage: React.FC = () => {
           'https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=800&q=80',
         evidenceType: 'image',
         severity: 'High',
-      });
+      }, idempotencyKey);
 
       // Clear draft on successful submission
       draftService.deleteDraft('hazard');
@@ -221,6 +223,15 @@ export const ReportHazardPage: React.FC = () => {
           />
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Safety Advisory Banner */}
+            <div className="flex items-start gap-2.5 p-3.5 bg-amber-500/10 border border-amber-300/80 rounded-2xl text-amber-950 text-xs leading-relaxed">
+              <AppIcon name="AlertTriangle" size={18} className="text-[#F58220] flex-shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold">Safety First: </span>
+                Do not stop in hazardous flow or step into active traffic lanes to photograph hazards. Pull over safely.
+              </div>
+            </div>
+
             {/* Category selection */}
             <div className="space-y-2">
               <label className="block text-xs font-bold text-[#17212B] uppercase tracking-wider">

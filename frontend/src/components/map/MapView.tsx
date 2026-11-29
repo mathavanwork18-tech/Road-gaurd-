@@ -4,6 +4,22 @@ import { MapViewProps, MapCoordinate, MapMarkerItem } from './mapTypes';
 import { createHazardDivIcon, createUserLocationIcon, createManualPinIcon } from './mapIcons';
 import { geocodingService } from '../../services/location/reverseGeocoding';
 
+function escapeHtml(str: string): string {
+  if (!str) return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function isValidCoord(lat?: number, lng?: number): boolean {
+  if (typeof lat !== 'number' || typeof lng !== 'number') return false;
+  if (isNaN(lat) || isNaN(lng)) return false;
+  return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+}
+
 export const MapView: React.FC<MapViewProps> = ({
   center = { lat: 13.0827, lng: 80.2707 }, // Default: Chennai/India hub
   zoom = 13,
@@ -106,12 +122,17 @@ export const MapView: React.FC<MapViewProps> = ({
     });
   }, [center.lat, center.lng, zoom]);
 
-  // Update Markers
+  // Update Markers with coordinate safety and HTML escaping
   useEffect(() => {
     if (!mapInstanceRef.current || !markersGroupRef.current) return;
     markersGroupRef.current.clearLayers();
 
-    markers.forEach((item) => {
+    // Bounded marker rendering to protect low-end mobile devices under heavy datasets
+    const validMarkers = markers
+      .filter((m) => isValidCoord(m.coordinates?.lat, m.coordinates?.lng))
+      .slice(0, 150);
+
+    validMarkers.forEach((item) => {
       const isSelected = item.id === selectedMarkerId;
       const marker = L.marker([item.coordinates.lat, item.coordinates.lng], {
         icon: createHazardDivIcon(item.category, isSelected),
@@ -124,13 +145,17 @@ export const MapView: React.FC<MapViewProps> = ({
         }
       });
 
-      // Bind rich popup
+      // Bind sanitized rich popup to prevent XSS
+      const safeCategory = escapeHtml(item.category);
+      const safeLocation = escapeHtml(item.location);
+      const safeStatus = escapeHtml(item.status);
+
       marker.bindPopup(`
         <div style="font-family: inherit; font-size: 12px; line-height: 1.4; max-width: 200px;">
-          <div style="font-weight: 700; color: #102A46; margin-bottom: 2px;">${item.category}</div>
-          <div style="color: #64748B; font-size: 11px; margin-bottom: 4px;">${item.location}</div>
+          <div style="font-weight: 700; color: #102A46; margin-bottom: 2px;">${safeCategory}</div>
+          <div style="color: #64748B; font-size: 11px; margin-bottom: 4px;">${safeLocation}</div>
           <div style="display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: #E2E8F0; color: #334155;">
-            ${item.status}
+            ${safeStatus}
           </div>
         </div>
       `);
