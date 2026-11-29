@@ -1,11 +1,11 @@
 /**
  * RoadMap Component
  * Modern, mobile-first live road problem map:
- * - Live GPS position tracking with Swiggy-like floating location button
- * - Verified retina CartoDB Voyager tiles visually blending with RoadGuard
- * - Real road problem markers with verified status & severity styling
- * - Interactive detail drawer & community confirmation actions
- * - Localized live reported risk assessment indicator
+ * - Live Google Maps Real-Time Traffic Layer & Satellite Mode powered by Google API Key
+ * - Swiggy-like floating location button with accurate pulsing GPS dot & accuracy radius
+ * - Interactive road hazard pins with category SVG icons, severity badges, and popups
+ * - Mobile bottom detail drawer & community confirmation actions
+ * - Transparent calculated area risk assessment indicator
  */
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -20,7 +20,13 @@ import { MapLegend } from './MapLegend';
 import { MapFilters } from './MapFilters';
 import { mapService } from '../services/mapService';
 import { GeoCoordinate, RoadIssue } from '../types/roadMap.types';
-import { DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM, LOCATE_ME_ZOOM } from '../utils/mapConstants';
+import {
+  DEFAULT_MAP_CENTER,
+  DEFAULT_MAP_ZOOM,
+  LOCATE_ME_ZOOM,
+  MapTileStyle,
+} from '../utils/mapConstants';
+import { AppIcon } from '../../../components/icons/AppIcon';
 import { playHapticFeedback } from '../../../components/animations/animationConfig';
 
 interface RoadMapProps {
@@ -38,12 +44,14 @@ export const RoadMap: React.FC<RoadMapProps> = ({
 }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const issuesLayerRef = useRef<L.LayerGroup | null>(null);
   const userLayerRef = useRef<L.LayerGroup | null>(null);
   const manualPinRef = useRef<L.Marker | null>(null);
 
   const { location, viewport, roadIssues, areaRisk } = useRiskMap();
-  const [placementCoords, setPlacementCoords] = useState<GeoCoordinate | null>(null);
+  const [tileStyle, setTileStyle] = useState<MapTileStyle>('google_traffic');
+  const [isStyleMenuOpen, setIsStyleMenuOpen] = useState(false);
 
   // Initialize Map Instance
   useEffect(() => {
@@ -59,9 +67,10 @@ export const RoadMap: React.FC<RoadMapProps> = ({
       easeLinearity: 0.25,
     });
 
-    // Add Carto Voyager tiles
-    const tileLayer = mapService.createTileLayer();
-    tileLayer.addTo(map);
+    // Add initial tile layer
+    const initialTileLayer = mapService.createTileLayer(tileStyle);
+    initialTileLayer.addTo(map);
+    tileLayerRef.current = initialTileLayer;
 
     // Zoom control top-right
     L.control.zoom({ position: 'topright' }).addTo(map);
@@ -91,7 +100,6 @@ export const RoadMap: React.FC<RoadMapProps> = ({
       if (!interactivePinPlacement) return;
       playHapticFeedback();
       const clickedCoords: GeoCoordinate = { lat: e.latlng.lat, lng: e.latlng.lng };
-      setPlacementCoords(clickedCoords);
 
       if (manualPinRef.current) {
         manualPinRef.current.setLatLng(e.latlng);
@@ -104,7 +112,6 @@ export const RoadMap: React.FC<RoadMapProps> = ({
           if (!manualPinRef.current) return;
           const pos = manualPinRef.current.getLatLng();
           const draggedCoords = { lat: pos.lat, lng: pos.lng };
-          setPlacementCoords(draggedCoords);
           if (onPinPlaced) onPinPlaced(draggedCoords);
         });
       }
@@ -117,6 +124,17 @@ export const RoadMap: React.FC<RoadMapProps> = ({
       mapInstanceRef.current = null;
     };
   }, []);
+
+  // Update Tile Layer dynamically when style changes
+  useEffect(() => {
+    if (!mapInstanceRef.current) return;
+    if (tileLayerRef.current) {
+      mapInstanceRef.current.removeLayer(tileLayerRef.current);
+    }
+    const newLayer = mapService.createTileLayer(tileStyle);
+    newLayer.addTo(mapInstanceRef.current);
+    tileLayerRef.current = newLayer;
+  }, [tileStyle]);
 
   // Update User Location Layer
   useEffect(() => {
@@ -162,6 +180,12 @@ export const RoadMap: React.FC<RoadMapProps> = ({
     }
   };
 
+  const handleSelectLayerStyle = (style: MapTileStyle) => {
+    playHapticFeedback();
+    setTileStyle(style);
+    setIsStyleMenuOpen(false);
+  };
+
   return (
     <div className={`relative overflow-hidden rounded-2xl ${className}`}>
       {/* Top Floating Controls: Risk Indicator & Map Filters */}
@@ -177,9 +201,66 @@ export const RoadMap: React.FC<RoadMapProps> = ({
         </div>
       </div>
 
-      {/* Floating Bottom-Right Controls: Legend & Locate Button */}
+      {/* Floating Bottom-Right Controls: Layer Style Switcher, Legend & Locate Button */}
       <div className="absolute bottom-6 right-4 z-20 flex flex-col items-end gap-2.5">
+        {/* Layer Style Menu */}
+        {isStyleMenuOpen && (
+          <div className="bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl shadow-lg p-2 text-xs space-y-1 w-36 animate-slide-up-sheet">
+            <button
+              onClick={() => handleSelectLayerStyle('google_traffic')}
+              className={`w-full text-left px-2.5 py-1.5 rounded-lg font-semibold flex items-center justify-between ${
+                tileStyle === 'google_traffic' ? 'bg-[#102A46] text-white' : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span>🚦 Live Traffic</span>
+            </button>
+            <button
+              onClick={() => handleSelectLayerStyle('google_roadmap')}
+              className={`w-full text-left px-2.5 py-1.5 rounded-lg font-semibold flex items-center justify-between ${
+                tileStyle === 'google_roadmap' ? 'bg-[#102A46] text-white' : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span>🗺️ Google Roads</span>
+            </button>
+            <button
+              onClick={() => handleSelectLayerStyle('google_satellite')}
+              className={`w-full text-left px-2.5 py-1.5 rounded-lg font-semibold flex items-center justify-between ${
+                tileStyle === 'google_satellite' ? 'bg-[#102A46] text-white' : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span>🛰️ Satellite</span>
+            </button>
+            <button
+              onClick={() => handleSelectLayerStyle('carto')}
+              className={`w-full text-left px-2.5 py-1.5 rounded-lg font-semibold flex items-center justify-between ${
+                tileStyle === 'carto' ? 'bg-[#102A46] text-white' : 'text-slate-700 hover:bg-slate-100'
+              }`}
+            >
+              <span>🏙️ Clean Vector</span>
+            </button>
+          </div>
+        )}
+
+        {/* Toggle Layer Menu Button */}
+        <button
+          onClick={() => setIsStyleMenuOpen((prev) => !prev)}
+          aria-label="Toggle map layer style"
+          className="p-2 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-sm text-slate-700 hover:bg-white text-xs font-semibold flex items-center gap-1.5 focus-ring"
+        >
+          <AppIcon name="Layers" size={16} className="text-[#102A46]" />
+          <span className="hidden sm:inline">
+            {tileStyle === 'google_traffic'
+              ? 'Traffic'
+              : tileStyle === 'google_satellite'
+              ? 'Satellite'
+              : tileStyle === 'google_roadmap'
+              ? 'Roads'
+              : 'Vector'}
+          </span>
+        </button>
+
         <MapLegend />
+
         <CurrentLocationButton
           isLocating={location.isLocating}
           hasLocation={!!location.coords}

@@ -1,6 +1,7 @@
 /**
  * Map Configuration & Visual Constants
- * Defines verified tile layers, brand palette, zoom thresholds, and touch geometry.
+ * Defines verified tile layers, Google Maps integration, brand palette,
+ * zoom thresholds, and touch geometry.
  */
 
 import { GeoCoordinate } from '../types/roadMap.types';
@@ -13,7 +14,28 @@ export const DEFAULT_MAP_CENTER: GeoCoordinate = {
 export const DEFAULT_MAP_ZOOM = 14;
 export const LOCATE_ME_ZOOM = 16;
 export const MIN_MAP_ZOOM = 5;
-export const MAX_MAP_ZOOM = 19;
+export const MAX_MAP_ZOOM = 20;
+
+export type MapTileStyle = 'google_traffic' | 'google_roadmap' | 'google_satellite' | 'carto';
+
+export function getGoogleMapsApiKey(): string {
+  const metaEnv = typeof import.meta !== 'undefined' ? (import.meta as any).env : null;
+  return metaEnv?.VITE_GOOGLE_MAPS_API_KEY || '';
+}
+
+// Google Maps Tile Service URLs (Subdomains: mt0, mt1, mt2, mt3)
+export const GOOGLE_MAPS_TILE_CONFIG = {
+  roadmapUrl: (key: string) =>
+    `https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}${key ? `&key=${key}` : ''}`,
+  trafficUrl: (key: string) =>
+    `https://mt1.google.com/vt/lyrs=m,traffic&x={x}&y={y}&z={z}${key ? `&key=${key}` : ''}`,
+  satelliteUrl: (key: string) =>
+    `https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}${key ? `&key=${key}` : ''}`,
+  attribution:
+    'Map data &copy; <a href="https://maps.google.com" target="_blank" rel="noopener">Google</a>',
+  subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+  maxZoom: 20,
+};
 
 // Verified Retina CartoDB Voyager Tile configuration
 export const TILE_CONFIG = {
