@@ -46,6 +46,16 @@ export const mapService = {
       });
     }
 
+    if (style === 'carto_dark') {
+      return L.tileLayer(TILE_CONFIG.darkUrl, {
+        maxZoom: TILE_CONFIG.maxZoom,
+        subdomains: TILE_CONFIG.subdomains,
+        attribution: TILE_CONFIG.attribution,
+        detectRetina: true,
+        crossOrigin: true,
+      });
+    }
+
     // Default Carto Voyager Retina layer
     const isRetina = typeof window !== 'undefined' && window.devicePixelRatio > 1.25;
     const primaryUrl = isRetina ? TILE_CONFIG.retinaUrl : TILE_CONFIG.standardUrl;

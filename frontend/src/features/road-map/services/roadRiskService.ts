@@ -1,7 +1,8 @@
 /**
  * Road Risk Service
  * Coordinates fetching road issues from database/localStorage, attaching relative distances,
- * computing risk assessments, and registering user confirmations.
+ * applying multi-criteria filters (category, severity, status, time range), computing
+ * risk assessments, and registering user confirmations.
  */
 
 import { RoadIssue, GeoCoordinate, RoadIssueFilterState, AreaRiskAssessment } from '../types/roadMap.types';
@@ -16,8 +17,8 @@ export const roadRiskService = {
 
     // Map existing ReportItem to standardized RoadIssue
     const issues: RoadIssue[] = rawReports
-      .filter(r => r.coordinates && typeof r.coordinates.lat === 'number' && typeof r.coordinates.lng === 'number')
-      .map(r => {
+      .filter((r) => r.coordinates && typeof r.coordinates.lat === 'number' && typeof r.coordinates.lng === 'number')
+      .map((r) => {
         const coords: GeoCoordinate = { lat: r.coordinates!.lat, lng: r.coordinates!.lng };
         const dist = userLocation ? calculateHaversineDistance(userLocation, coords) : undefined;
 
@@ -36,7 +37,7 @@ export const roadRiskService = {
           evidenceType: r.evidenceType,
           reportedAt: r.date,
           updatedAt: r.date,
-          confirmationCount: 1, // Base initial confirmation
+          confirmationCount: (r as any).confirmationCount || (r.timeline ? r.timeline.length : 1),
           assignedOfficer: r.assignedOfficer,
           officerRemarks: r.officerRemarks,
           distanceMeters: dist,
@@ -46,37 +47,59 @@ export const roadRiskService = {
         return issue;
       });
 
-    // Apply filters if provided
+    // Apply filters
     let filtered = issues;
 
+    // 1. Category Filter
     if (filters?.category && filters.category !== 'All') {
       const q = filters.category.toLowerCase();
-      filtered = filtered.filter(i => i.category.toLowerCase().includes(q));
+      filtered = filtered.filter((i) => i.category.toLowerCase().includes(q));
     }
 
+    // 2. Severity Filter
     if (filters?.severity && filters.severity !== 'All') {
-      filtered = filtered.filter(i => i.severity === filters.severity);
+      filtered = filtered.filter((i) => i.severity === filters.severity);
     }
 
+    // 3. Status Filter
     if (filters?.status && filters.status !== 'All') {
       if (filters.status === 'Active') {
-        filtered = filtered.filter(i => i.status !== 'Resolved' && i.status !== 'Rejected');
-      } else if (filters.status === 'Resolved') {
-        filtered = filtered.filter(i => i.status === 'Resolved');
+        filtered = filtered.filter((i) => i.status !== 'Resolved' && i.status !== 'Rejected');
       } else {
-        filtered = filtered.filter(i => i.status === filters.status);
+        filtered = filtered.filter((i) => i.status.toLowerCase() === filters.status!.toLowerCase());
       }
     }
 
-    if (filters?.maxDistanceKm && userLocation) {
-      const maxMeters = filters.maxDistanceKm * 1000;
-      filtered = filtered.filter(i => (i.distanceMeters ?? Infinity) <= maxMeters);
+    // 4. Time Range Filter (24h, 7d, 30d)
+    if (filters?.timeRange && filters.timeRange !== 'all') {
+      const now = Date.now();
+      let maxAgeMs = Infinity;
+      if (filters.timeRange === '24h') maxAgeMs = 24 * 60 * 60 * 1000;
+      else if (filters.timeRange === '7d') maxAgeMs = 7 * 24 * 60 * 60 * 1000;
+      else if (filters.timeRange === '30d') maxAgeMs = 30 * 24 * 60 * 60 * 1000;
+
+      filtered = filtered.filter((i) => {
+        try {
+          const reportTime = new Date(i.reportedAt).getTime();
+          if (isNaN(reportTime)) return true;
+          return now - reportTime <= maxAgeMs;
+        } catch {
+          return true;
+        }
+      });
     }
 
+    // 5. Max Distance Filter
+    if (filters?.maxDistanceKm && userLocation) {
+      const maxMeters = filters.maxDistanceKm * 1000;
+      filtered = filtered.filter((i) => (i.distanceMeters ?? Infinity) <= maxMeters);
+    }
+
+    // 6. Search Query
     if (filters?.searchQuery) {
       const q = filters.searchQuery.toLowerCase().trim();
       filtered = filtered.filter(
-        i =>
+        (i) =>
           i.id.toLowerCase().includes(q) ||
           i.category.toLowerCase().includes(q) ||
           i.locationName.toLowerCase().includes(q) ||
@@ -93,10 +116,12 @@ export const roadRiskService = {
   },
 
   confirmIssueStillExists(issueId: string): boolean {
-    // In local demo mode, update the confirmation in storage
     const all = reportService.getAllReports();
-    const item = all.find(r => r.id === issueId);
+    const item = all.find((r) => r.id === issueId);
     if (!item) return false;
+
+    // Increment confirmation count
+    (item as any).confirmationCount = ((item as any).confirmationCount || 1) + 1;
 
     // Add note to timeline
     const now = new Date();
@@ -109,6 +134,7 @@ export const roadRiskService = {
 
     try {
       localStorage.setItem('roadguard_reports_db_v2', JSON.stringify(all));
+      window.dispatchEvent(new CustomEvent('roadguard:report-updated', { detail: item }));
       return true;
     } catch {
       return false;

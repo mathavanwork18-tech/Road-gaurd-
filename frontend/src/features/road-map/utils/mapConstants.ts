@@ -1,7 +1,7 @@
 /**
  * Map Configuration & Visual Constants
  * Defines verified tile layers, Google Maps integration, brand palette,
- * zoom thresholds, and touch geometry.
+ * zoom thresholds, touch geometry, and category visual descriptors.
  */
 
 import { GeoCoordinate } from '../types/roadMap.types';
@@ -13,10 +13,16 @@ export const DEFAULT_MAP_CENTER: GeoCoordinate = {
 
 export const DEFAULT_MAP_ZOOM = 14;
 export const LOCATE_ME_ZOOM = 16;
+export const CLUSTER_MAX_ZOOM = 15; // Zooming >= 15 breaks clusters into individual markers
 export const MIN_MAP_ZOOM = 5;
 export const MAX_MAP_ZOOM = 20;
 
-export type MapTileStyle = 'google_traffic' | 'google_roadmap' | 'google_satellite' | 'carto';
+export type MapTileStyle =
+  | 'google_traffic'
+  | 'google_roadmap'
+  | 'google_satellite'
+  | 'carto'
+  | 'carto_dark';
 
 export function getGoogleMapsApiKey(): string {
   const metaEnv = typeof import.meta !== 'undefined' ? (import.meta as any).env : null;
@@ -37,10 +43,11 @@ export const GOOGLE_MAPS_TILE_CONFIG = {
   maxZoom: 20,
 };
 
-// Verified Retina CartoDB Voyager Tile configuration
+// Verified Retina CartoDB Tile configuration (Light & Dark)
 export const TILE_CONFIG = {
   retinaUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png',
   standardUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+  darkUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}@2x.png',
   fallbackUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   attribution:
     '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>',
@@ -65,10 +72,26 @@ export const SEVERITY_COLOR_MAP = {
   Critical: '#DC2626', // Crimson Red
 };
 
-export const STATUS_BADGE_MAP = {
-  Pending: { bg: 'bg-amber-100 text-amber-800 border-amber-300', label: 'Pending' },
+export const STATUS_BADGE_MAP: Record<string, { bg: string; label: string }> = {
+  Pending: { bg: 'bg-amber-100 text-amber-800 border-amber-300', label: 'Reported' },
   'Under Review': { bg: 'bg-blue-100 text-blue-800 border-blue-300', label: 'Under Review' },
   Verified: { bg: 'bg-emerald-100 text-emerald-800 border-emerald-300', label: 'Verified' },
+  'In Progress': { bg: 'bg-purple-100 text-purple-800 border-purple-300', label: 'In Progress' },
   Rejected: { bg: 'bg-slate-100 text-slate-700 border-slate-300', label: 'Rejected' },
   Resolved: { bg: 'bg-slate-200 text-slate-800 border-slate-300', label: 'Resolved' },
 };
+
+export const MAP_CATEGORIES = [
+  'All',
+  'Potholes',
+  'Road construction',
+  'Dangerous road conditions',
+  'Waterlogging',
+  'Damaged roads',
+  'Traffic hazards',
+  'Fallen trees or obstacles',
+  'Streetlight problems',
+  'Road obstructions',
+  'Open manholes',
+  'Other road hazards',
+] as const;

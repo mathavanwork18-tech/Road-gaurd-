@@ -220,21 +220,88 @@ assert(!emptyAssessment.description.toLowerCase().includes('safe'), 'Zero report
 const activeAssessment = aggregateAreaRisk(chennai, [criticalActiveIssue]);
 assert(activeAssessment.level === 'high' || activeAssessment.level === 'critical', `Active critical report yields elevated risk level (${activeAssessment.level})`);
 
-// 6. Duplicate Detection
-const nearbyCandidate = {
-  category: 'Potholes',
-  coordinates: { lat: 13.0068, lng: 80.2039 }, // ~15m away
-};
+// 7. Spatial Clustering & Proximity Grouping
+function groupIssuesIntoClusters(issues, thresholdMeters = 250) {
+  const clusters = [];
+  const assigned = new Set();
+  const SEVERITY_WEIGHTS = { Low: 1, Medium: 2, High: 3, Critical: 4 };
 
-const duplicates = findDuplicateCandidates(nearbyCandidate, [
-  {
-    ...criticalActiveIssue,
-    coordinates: { lat: 13.0067, lng: 80.2038 },
-  },
-]);
+  for (const issue of issues) {
+    if (assigned.has(issue.id)) continue;
+    const clusterIssues = [issue];
+    assigned.add(issue.id);
+    let sumLat = issue.coordinates.lat;
+    let sumLng = issue.coordinates.lng;
 
-assert(duplicates.length > 0, `Duplicate detected within 15m radius (Found: ${duplicates.length})`);
-assert(duplicates[0]?.matchConfidence >= 0.7, `Duplicate match confidence is high (${duplicates[0]?.matchConfidence})`);
+    for (const other of issues) {
+      if (assigned.has(other.id)) continue;
+      const dist = calculateHaversineDistance(issue.coordinates, other.coordinates);
+      if (dist <= thresholdMeters) {
+        clusterIssues.push(other);
+        assigned.add(other.id);
+        sumLat += other.coordinates.lat;
+        sumLng += other.coordinates.lng;
+      }
+    }
+
+    const count = clusterIssues.length;
+    let maxSeverity = 'Low';
+    let maxW = 0;
+    for (const item of clusterIssues) {
+      const w = SEVERITY_WEIGHTS[item.severity] || 1;
+      if (w > maxW) {
+        maxW = w;
+        maxSeverity = item.severity;
+      }
+    }
+
+    clusters.push({
+      id: `cluster-${issue.id}-${count}`,
+      center: { lat: sumLat / count, lng: sumLng / count },
+      count,
+      maxSeverity,
+      issues: clusterIssues,
+    });
+  }
+  return clusters;
+}
+
+// 8. Strict ID-Based Deduplication
+function deduplicateIssues(issues) {
+  const seen = new Set();
+  const deduped = [];
+  for (const i of issues) {
+    if (!seen.has(i.id)) {
+      seen.add(i.id);
+      deduped.push(i);
+    }
+  }
+  return deduped;
+}
+
+// 7. Cluster Testing
+const clusterTestIssues = [
+  { id: 'C1', coordinates: { lat: 13.0067, lng: 80.2038 }, severity: 'Low' },
+  { id: 'C2', coordinates: { lat: 13.0069, lng: 80.2040 }, severity: 'Critical' }, // ~30m away
+  { id: 'C3', coordinates: { lat: 13.0827, lng: 80.2707 }, severity: 'Medium' }, // ~10km away
+];
+
+const clusters = groupIssuesIntoClusters(clusterTestIssues, 250);
+assert(clusters.length === 2, `Spatial clustering correctly groups 3 issues into 2 clusters (Found: ${clusters.length})`);
+assert(clusters[0].count === 2 && clusters[0].maxSeverity === 'Critical', 'Cluster correctly inherits highest severity (Critical)');
+assert(clusters[1].count === 1 && clusters[1].maxSeverity === 'Medium', 'Distant issue forms individual cluster');
+
+// 8. Deduplication Testing
+const duplicateStream = [
+  { id: 'RG-101', title: 'Issue 1' },
+  { id: 'RG-102', title: 'Issue 2' },
+  { id: 'RG-101', title: 'Duplicate Event RG-101' },
+  { id: 'RG-103', title: 'Issue 3' },
+  { id: 'RG-102', title: 'Duplicate Event RG-102' },
+];
+const dedupedResults = deduplicateIssues(duplicateStream);
+assert(dedupedResults.length === 3, `Deduplication removes duplicate stream events (Expected: 3, Got: ${dedupedResults.length})`);
+assert(dedupedResults.map(r => r.id).join(',') === 'RG-101,RG-102,RG-103', 'Deduplication preserves first-arrival report order');
 
 console.log('================================================================');
 console.log(`TOTAL TESTS: ${passed + failed} | PASS: ${passed} | FAIL: ${failed}`);

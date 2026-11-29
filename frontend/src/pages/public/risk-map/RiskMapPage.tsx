@@ -6,7 +6,7 @@ import { ReportDetailModal } from '../../../components/modals/ReportDetailModal'
 import { useLanguage } from '../../../localization/LanguageContext';
 import { PageTransition } from '../../../components/animations/PageTransition';
 import { RoadMap } from '../../../features/road-map/components/RoadMap';
-import { RoadIssue } from '../../../features/road-map/types/roadMap.types';
+import { RoadIssue, GeoCoordinate } from '../../../features/road-map/types/roadMap.types';
 import { geocodingService } from '../../../services/location/reverseGeocoding';
 import { GeocodingSearchResult } from '../../../services/location/locationTypes';
 
@@ -14,7 +14,8 @@ export const RiskMapPage: React.FC = () => {
   const { t } = useLanguage();
   const [modalReport, setModalReport] = useState<ReportItem | null>(null);
 
-  // Search state
+  // Search & Target Navigation State
+  const [targetLocation, setTargetLocation] = useState<GeoCoordinate | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchResults, setSearchResults] = useState<GeocodingSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState<boolean>(false);
@@ -92,7 +93,12 @@ export const RiskMapPage: React.FC = () => {
                   <button
                     key={i}
                     onClick={() => {
-                      setSearchQuery('');
+                      const lat = parseFloat(r.lat);
+                      const lng = parseFloat(r.lon);
+                      if (!isNaN(lat) && !isNaN(lng)) {
+                        setTargetLocation({ lat, lng });
+                      }
+                      setSearchQuery(r.display_name.split(',')[0]);
                       setSearchResults([]);
                     }}
                     className="w-full text-left p-2.5 hover:bg-slate-50 border-b border-slate-100 last:border-b-0 text-slate-700 font-medium truncate block"
@@ -109,6 +115,7 @@ export const RiskMapPage: React.FC = () => {
         <div className="relative flex-1 min-h-[420px] rounded-3xl overflow-hidden border border-slate-200/90 shadow-card bg-gradient-to-br from-slate-100/70 via-blue-50/40 to-slate-200/60 backdrop-blur-md">
           <RoadMap
             className="w-full h-full min-h-[420px]"
+            targetLocation={targetLocation}
             onViewFullDetails={handleOpenDetails}
           />
         </div>

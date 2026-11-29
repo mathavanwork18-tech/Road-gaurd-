@@ -23,6 +23,7 @@ export const VERIFICATION_FACTORS: Record<RoadIssueStatus, number> = {
   Pending: 0.7,
   'Under Review': 0.85,
   Verified: 1.2,
+  'In Progress': 0.9,
   Rejected: 0.0,
   Resolved: 0.0, // Critical rule: Resolved issues never contribute to active risk
 };

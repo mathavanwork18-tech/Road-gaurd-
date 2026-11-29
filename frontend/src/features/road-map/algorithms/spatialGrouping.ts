@@ -1,24 +1,37 @@
 /**
- * Spatial Grouping Algorithm
+ * Spatial Grouping & Clustering Algorithm
  * Groups nearby road problems into spatial clusters using distance thresholds
  * to avoid visual clutter and compute meaningful localized area risk assessments.
  */
 
-import { RoadIssue, GeoCoordinate } from '../types/roadMap.types';
+import { RoadIssue, GeoCoordinate, RoadIssueCluster, RoadIssueSeverity } from '../types/roadMap.types';
 import { calculateHaversineDistance } from '../utils/distanceCalculation';
 
-export interface SpatialCluster {
-  id: string;
-  center: GeoCoordinate;
-  issues: RoadIssue[];
-  radiusMeters: number;
+const SEVERITY_WEIGHTS: Record<RoadIssueSeverity, number> = {
+  Low: 1,
+  Medium: 2,
+  High: 3,
+  Critical: 4,
+};
+
+export function getHighestSeverity(severities: RoadIssueSeverity[]): RoadIssueSeverity {
+  let highest: RoadIssueSeverity = 'Low';
+  let maxWeight = 0;
+  for (const s of severities) {
+    const weight = SEVERITY_WEIGHTS[s] || 1;
+    if (weight > maxWeight) {
+      maxWeight = weight;
+      highest = s;
+    }
+  }
+  return highest;
 }
 
-export function groupIssuesByProximity(
+export function groupIssuesIntoClusters(
   issues: RoadIssue[],
-  thresholdMeters: number = 300
-): SpatialCluster[] {
-  const clusters: SpatialCluster[] = [];
+  thresholdMeters: number = 250
+): RoadIssueCluster[] {
+  const clusters: RoadIssueCluster[] = [];
   const assigned = new Set<string>();
 
   for (const issue of issues) {
@@ -29,6 +42,10 @@ export function groupIssuesByProximity(
 
     let sumLat = issue.coordinates.lat;
     let sumLng = issue.coordinates.lng;
+    let minLat = issue.coordinates.lat;
+    let maxLat = issue.coordinates.lat;
+    let minLng = issue.coordinates.lng;
+    let maxLng = issue.coordinates.lng;
 
     for (const other of issues) {
       if (assigned.has(other.id)) continue;
@@ -39,15 +56,23 @@ export function groupIssuesByProximity(
         assigned.add(other.id);
         sumLat += other.coordinates.lat;
         sumLng += other.coordinates.lng;
+        minLat = Math.min(minLat, other.coordinates.lat);
+        maxLat = Math.max(maxLat, other.coordinates.lat);
+        minLng = Math.min(minLng, other.coordinates.lng);
+        maxLng = Math.max(maxLng, other.coordinates.lng);
       }
     }
 
     const count = clusterIssues.length;
+    const maxSeverity = getHighestSeverity(clusterIssues.map((i) => i.severity));
+
     clusters.push({
-      id: `cluster-${issue.id}`,
+      id: `cluster-${issue.id}-${count}`,
       center: { lat: sumLat / count, lng: sumLng / count },
       issues: clusterIssues,
-      radiusMeters: thresholdMeters,
+      count,
+      maxSeverity,
+      bounds: { minLat, maxLat, minLng, maxLng },
     });
   }
 

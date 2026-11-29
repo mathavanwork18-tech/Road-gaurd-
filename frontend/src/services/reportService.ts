@@ -262,6 +262,10 @@ export const reportService = {
         idempMap[idempotencyKey] = newId;
         localStorage.setItem(IDEMPOTENCY_KEY_CACHE, JSON.stringify(idempMap));
       }
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('roadguard:report-created', { detail: newReport }));
+      }
     } catch (e) {
       console.warn('[reportService] Storage quota reached, retaining report in-memory:', e);
     }
@@ -324,6 +328,9 @@ export const reportService = {
     all[index] = report;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('roadguard:report-updated', { detail: report }));
+      }
     } catch (e) {
       console.warn('[reportService] Failed to persist status update to storage:', e);
     }

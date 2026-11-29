@@ -1,22 +1,24 @@
 /**
  * RoadGuard India — Road Map Types
  * Defines data structures for the live road problem map, current location,
- * viewport queries, risk scoring, and interactive markers.
+ * viewport queries, risk scoring, clusters, and interactive markers.
  */
 
 export type RoadIssueCategory =
   | 'Potholes'
-  | 'Damaged roads'
-  | 'Broken streetlights'
+  | 'Road construction'
+  | 'Dangerous road conditions'
   | 'Waterlogging'
-  | 'Open manholes'
-  | 'Fallen trees'
+  | 'Damaged roads'
+  | 'Traffic hazards'
+  | 'Fallen trees or obstacles'
+  | 'Streetlight problems'
   | 'Road obstructions'
+  | 'Open manholes'
   | 'Missing traffic signs'
   | 'Damaged traffic signals'
   | 'Wrong-side driving'
   | 'Signal jumping'
-  | 'Rash or dangerous driving'
   | 'Other road hazards';
 
 export type RoadIssueSeverity = 'Low' | 'Medium' | 'High' | 'Critical';
@@ -25,6 +27,7 @@ export type RoadIssueStatus =
   | 'Pending'
   | 'Under Review'
   | 'Verified'
+  | 'In Progress'
   | 'Rejected'
   | 'Resolved';
 
@@ -34,6 +37,10 @@ export type ReportedRiskLevel =
   | 'high'
   | 'critical'
   | 'insufficient_data';
+
+export type RealtimeSyncStatus = 'connected' | 'syncing' | 'offline';
+
+export type MapTimeRange = 'all' | '24h' | '7d' | '30d';
 
 export interface GeoCoordinate {
   lat: number;
@@ -72,7 +79,7 @@ export interface RoadIssue {
   isPublicApproved: boolean;
   evidenceUrl?: string;
   evidenceType?: 'image' | 'video';
-  reportedAt: string; // ISO date string
+  reportedAt: string; // ISO date string or formatted timestamp
   updatedAt: string;
   resolvedAt?: string;
   confirmationCount: number;
@@ -85,7 +92,8 @@ export interface RoadIssue {
 export interface RoadIssueFilterState {
   category: string; // 'All' or specific category
   severity: string; // 'All' or specific severity
-  status: string; // 'All', 'Active', 'Resolved', etc.
+  status: string; // 'All', 'Reported', 'Verified', 'Resolved', etc.
+  timeRange: MapTimeRange; // 'all', '24h', '7d', '30d'
   maxDistanceKm: number | null; // e.g. 5km, 10km, or null for all
   searchQuery: string;
 }
@@ -98,6 +106,15 @@ export interface AreaRiskAssessment {
   description: string;
   centerCoordinate: GeoCoordinate;
   radiusMeters: number;
+}
+
+export interface RoadIssueCluster {
+  id: string;
+  center: GeoCoordinate;
+  issues: RoadIssue[];
+  count: number;
+  maxSeverity: RoadIssueSeverity;
+  bounds?: ViewportBounds;
 }
 
 export interface DuplicateCandidate {
