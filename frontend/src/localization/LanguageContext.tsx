@@ -3,8 +3,11 @@ import { SupportedLanguage } from '../types';
 import { en } from './en';
 import { ta } from './ta';
 import { hi } from './hi';
+import { te } from './te';
+import { kn } from './kn';
+import { bn } from './bn';
 
-const translations: Record<SupportedLanguage, typeof en> = { en, ta, hi };
+const translations: Record<SupportedLanguage, typeof en> = { en, ta, hi, te, kn, bn };
 
 interface LanguageContextType {
   language: SupportedLanguage;
@@ -77,6 +80,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         en: 'en-IN',
         ta: 'ta-IN',
         hi: 'hi-IN',
+        te: 'te-IN',
+        kn: 'kn-IN',
+        bn: 'bn-IN',
       };
       const formattedDate = new Intl.DateTimeFormat(localeMap[language] || 'en-IN', {
         year: 'numeric',

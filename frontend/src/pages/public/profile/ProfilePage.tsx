@@ -19,6 +19,9 @@ export const ProfilePage: React.FC = () => {
     { code: 'en', label: 'English', sub: 'Standard English' },
     { code: 'ta', label: 'தமிழ்', sub: 'Tamil Language' },
     { code: 'hi', label: 'हिन्दी', sub: 'Hindi Language' },
+    { code: 'te', label: 'తెలుగు', sub: 'Telugu Language' },
+    { code: 'kn', label: 'ಕನ್ನಡ', sub: 'Kannada Language' },
+    { code: 'bn', label: 'বাংলা', sub: 'Bengali Language' },
   ];
 
   const handleResetDemoData = () => {
@@ -34,7 +37,8 @@ export const ProfilePage: React.FC = () => {
   const handleLanguageChange = (code: SupportedLanguage) => {
     playHapticFeedback();
     setLanguage(code);
-    toast.success(`${code === 'en' ? 'English' : code === 'ta' ? 'தமிழ்' : 'हिन्दी'} selected.`, t.profile.language_title);
+    const langLabel = languages.find((l) => l.code === code)?.label || code;
+    toast.success(`${langLabel} selected.`, t.profile.language_title);
   };
 
   return (

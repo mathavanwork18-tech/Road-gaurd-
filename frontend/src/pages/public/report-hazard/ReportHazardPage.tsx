@@ -143,6 +143,12 @@ export const ReportHazardPage: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!location.trim() && !coordinates) {
+      playHapticFeedback();
+      toast.error('Please enter a location or select one on the map.', 'Location Required');
+      return;
+    }
+
     // Run duplicate check prior to actual filing
     const check = duplicateDetectionService.checkDuplicates(category, coordinates, location);
     if (check.isPotentialDuplicate) {

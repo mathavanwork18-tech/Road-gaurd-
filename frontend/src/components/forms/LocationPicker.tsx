@@ -85,6 +85,9 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
       {/* Input row */}
       <div className="relative flex items-center">
         <input
+          id="location-input"
+          name="location"
+          aria-label={t.reports.location_placeholder || 'Incident location'}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}

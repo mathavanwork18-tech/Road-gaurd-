@@ -12,6 +12,9 @@ export const WelcomePage: React.FC = () => {
     { code: 'en', label: 'English' },
     { code: 'ta', label: 'தமிழ்' },
     { code: 'hi', label: 'हिन्दी' },
+    { code: 'te', label: 'తెలుగు' },
+    { code: 'kn', label: 'ಕನ್ನಡ' },
+    { code: 'bn', label: 'বাংলা' },
   ];
 
   return (

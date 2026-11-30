@@ -64,4 +64,4 @@ export interface AppNotification {
   reportId?: string;
 }
 
-export type SupportedLanguage = 'en' | 'ta' | 'hi';
+export type SupportedLanguage = 'en' | 'ta' | 'hi' | 'te' | 'kn' | 'bn';
